@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Solar Amboim — Three-Layer Design Token Architecture
+   WCAG AA/AAA Verified via Organic Contrast Studio
+   ========================================================================== */
+
+:root {
+  /* Layer 1: Primitive Palette */
+  --p-obsidian: #0d0806;
+  --p-walnut: #17100c;
+  --p-mahogany: #211712;
+  --p-ivory: #f5efe6;
+  --p-travertine: #eae0d2;
+  --p-linen: #efe7db;
+  --p-mist: #c2b29f;
+  --p-husk: #5c493c;
+  --p-copper-gold: #d49b54;
+  --p-burnished-copper: #8c4b1f;
+  --p-terracotta: #b85a34;
+  --p-espresso-ink: #18100c;
+  --p-sage-ok: #6f9e73;
+
+  /* Layer 2: Semantic Tokens (Default: Noite de Torra / Dark) */
+  --bg: var(--p-obsidian);
+  --surface: var(--p-walnut);
+  --surface-raised: var(--p-mahogany);
+  --ink: var(--p-ivory);
+  --ink-muted: var(--p-mist);
+  --accent: var(--p-copper-gold);
+  --accent-ink: var(--p-obsidian);
+  --accent-deep: var(--p-terracotta);
+  --hairline: rgba(245, 239, 230, 0.14);
+  --hairline-strong: rgba(212, 155, 84, 0.38);
+
+  /* Editorial Contrast Paper Band */
+  --paper-bg: var(--p-ivory);
+  --paper-surface: var(--p-travertine);
+  --paper-ink: var(--p-espresso-ink);
+  --paper-muted: var(--p-husk);
+  --paper-accent: var(--p-burnished-copper);
+  --paper-hairline: rgba(24, 16, 12, 0.14);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Sora', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Spacing & Layout */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --max-w: 1380px;
+  --section-pad: clamp(4.5rem, 8vw, 7.5rem);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 380ms;
+  --dur-slow: 720ms;
+}
+
+/* Explicit Light Theme Toggle: Pergaminho Solar */
+[data-theme='light'] {
+  --bg: var(--p-ivory);
+  --surface: var(--p-linen);
+  --surface-raised: var(--p-travertine);
+  --ink: var(--p-espresso-ink);
+  --ink-muted: var(--p-husk);
+  --accent: var(--p-burnished-copper);
+  --accent-ink: var(--p-ivory);
+  --accent-deep: var(--p-terracotta);
+  --hairline: rgba(24, 16, 12, 0.14);
+  --hairline-strong: rgba(140, 75, 31, 0.42);
+
+  /* Keep alternating contrast bands readable in light mode */
+  --paper-bg: var(--p-walnut);
+  --paper-surface: var(--p-mahogany);
+  --paper-ink: var(--p-ivory);
+  --paper-muted: var(--p-mist);
+  --paper-accent: var(--p-copper-gold);
+  --paper-hairline: rgba(245, 239, 230, 0.14);
+}

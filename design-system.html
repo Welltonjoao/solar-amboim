@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-AO" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design System | Solar Amboim</title>
+    <meta name="theme-color" content="#0D0806" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0d0806;
+        --surface: #17100c;
+        --ink: #f5efe6;
+        --muted: #c2b29f;
+        --accent: #d49b54;
+        --line: rgba(245, 239, 230, 0.14);
+        --serif: 'Cormorant Garamond', Georgia, serif;
+        --sans: 'Sora', system-ui, sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.6;
+      }
+      .wrap { width: min(100%, 1240px); margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 20;
+      }
+      .head-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.82rem;
+        border-radius: 2px;
+      }
+      .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+      section { padding: 3.5rem 0; border-bottom: 1px solid var(--line); }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 0.7rem;
+      }
+      h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5vw, 4.2rem); font-weight: 500; margin: 0 0 1rem; line-height: 1.02; }
+      h2 { font-family: var(--serif); font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 500; margin: 0 0 1.4rem; }
+      .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+      .swatch { border: 1px solid var(--line); background: var(--surface); border-radius: 3px; overflow: hidden; }
+      .swatch-color { height: 108px; border-bottom: 1px solid var(--line); }
+      .swatch-meta { padding: 0.9rem; font-size: 0.82rem; }
+      .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+      .card { border: 1px solid var(--line); background: var(--surface); padding: 1.5rem; border-radius: 3px; }
+      .blueprint { display: grid; place-items: center; padding: 2rem; background: #090504; border: 1px solid var(--line); }
+      .contrast-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+      select { background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: 0.55rem 0.8rem; font: inherit; font-size: 0.85rem; }
+      .contrast-preview { padding: 1.5rem; border-radius: 3px; border: 1px solid var(--line); }
+      footer { padding: 2rem 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--muted); }
+      footer a { color: var(--accent); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head-row">
+        <span class="mono" style="font-size: 0.82rem; letter-spacing: 0.12em;">SOLAR AMBOIM / DESIGN SYSTEM 1.0</span>
+        <a href="/" class="back-btn">Voltar à Experiência 3D</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <p class="eyebrow">01 / Identidade & Emblema</p>
+        <h1>Arquitetura Cromática, Tipografia e Pipeline PBR Blender 5.3</h1>
+        <p style="max-width: 62ch; color: var(--muted);">
+          Sistema de design criado especificamente para a casa de torrefação Solar Amboim, sintetizando referências reais Awwwards SOTD (Agrumea Farm, Rye Island Roastery) com modelação 3D física em Blender 5.3.
+        </p>
+        <div class="grid-2" style="margin-top: 2rem;">
+          <div class="blueprint">
+            <svg width="160" height="160" viewBox="0 0 96 96" fill="none">
+              <line x1="48" y1="0" x2="48" y2="96" stroke="#D49B54" stroke-opacity="0.2" stroke-dasharray="3 3"/>
+              <line x1="0" y1="52" x2="96" y2="52" stroke="#D49B54" stroke-opacity="0.2" stroke-dasharray="3 3"/>
+              <circle cx="48" cy="48" r="38" stroke="#F5EFE6" stroke-width="2.1"/>
+              <path d="M20 52 A28 28 0 0 1 76 52" stroke="#D49B54" stroke-width="2" stroke-linecap="round"/>
+              <path d="M30 52 A18 18 0 0 1 66 52" stroke="#D49B54" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="14" y1="52" x2="82" y2="52" stroke="#D49B54" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M48 14 C39 31, 57 65, 48 82" stroke="#F5EFE6" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card">
+            <p class="eyebrow">Geometria do Emblema</p>
+            <p style="color: var(--muted); font-size: 0.9rem;">
+              Cinco traços vetoriais puros: um círculo solar exterior de raio 38, dois arcos ascendentes representando o sol das terras altas do Amboim sobre a linha de horizonte e a fenda central em S do grão Arábica. Cada traço anima sequencialmente via WAAPI com <code class="mono">getTotalLength()</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="eyebrow">02 / Paleta & Verificador WCAG 2.1 ao Vivo</p>
+        <h2>Tokens Cromáticos</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:#0D0806"></div><div class="swatch-meta"><strong>Espresso Obsidian</strong><div class="mono" style="color:var(--muted)">#0D0806 / Ground</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#17100C"></div><div class="swatch-meta"><strong>Roasted Walnut</strong><div class="mono" style="color:var(--muted)">#17100C / Surface</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#D49B54"></div><div class="swatch-meta"><strong>Copper Gold</strong><div class="mono" style="color:var(--muted)">#D49B54 / Accent</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#F5EFE6"></div><div class="swatch-meta"><strong>Crema Ivory</strong><div class="mono" style="color:var(--muted)">#F5EFE6 / Paper</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#8C4B1F"></div><div class="swatch-meta"><strong>Burnished Copper</strong><div class="mono" style="color:var(--muted)">#8C4B1F / Light Accent</div></div></div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <p class="eyebrow">Calculadora Interativa de Contraste WCAG</p>
+          <div class="contrast-controls">
+            <label>Fundo:
+              <select id="bgSel">
+                <option value="#0D0806">Espresso Obsidian (#0D0806)</option>
+                <option value="#17100C">Roasted Walnut (#17100C)</option>
+                <option value="#F5EFE6">Crema Ivory (#F5EFE6)</option>
+                <option value="#D49B54">Copper Gold (#D49B54)</option>
+              </select>
+            </label>
+            <label>Texto:
+              <select id="fgSel">
+                <option value="#F5EFE6">Crema Ivory (#F5EFE6)</option>
+                <option value="#C2B29F">Parchment Mist (#C2B29F)</option>
+                <option value="#D49B54">Copper Gold (#D49B54)</option>
+                <option value="#18100C">Espresso Ink (#18100C)</option>
+                <option value="#8C4B1F">Burnished Copper (#8C4B1F)</option>
+              </select>
+            </label>
+            <strong id="ratioOut" class="mono" style="color: var(--accent);"></strong>
+          </div>
+          <div id="previewBox" class="contrast-preview">
+            <div style="font-family: var(--serif); font-size: 1.8rem;">O café das terras altas do Amboim.</div>
+            <div style="font-size: 0.9rem; margin-top: 0.4rem;">Extração a 9 bar, 93 °C em travertino e latão escovado.</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="eyebrow">03 / Pipeline 3D PBR Blender 5.3</p>
+        <h2>Ativos GLB Esculpidos</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="mono" style="color:var(--accent)">espresso-vessel.glb (14.736 polígonos)</span>
+            <p style="color:var(--muted); font-size:0.88rem;">Chávena tulipa de parede espessa, asa ergonómica em curva Bezier 3D, pires com anel embutido em latão, menisco de crema procedural com troca ao vivo para Flat White Rosetta e colher demitasse em latão.</p>
+          </div>
+          <div class="card">
+            <span class="mono" style="color:var(--accent)">coldbrew-glass.glb (4.914 polígonos)</span>
+            <p style="color:var(--muted); font-size:0.88rem;">Copo de cristal ótico com 24 estrias verticais e base pesada, líquido âmbar translúcido, 3 cubos de gelo chanfrados, base de nogueira fumada com aro em latão e palhinha reutilizável.</p>
+          </div>
+          <div class="card">
+            <span class="mono" style="color:var(--accent)">coffee-bean.glb (1.232 polígonos)</span>
+            <p style="color:var(--muted); font-size:0.88rem;">Grão Arábica anatómico com fenda ventral sinuosa em S, instanciado 42 vezes num único InstancedMesh reativo ao scroll e ao cursor.</p>
+          </div>
+          <div class="card">
+            <span class="mono" style="color:var(--accent)">roaster-tin.glb (2.302 polígonos)</span>
+            <p style="color:var(--muted); font-size:0.88rem;">Lata hermética de 250 g com tampa escalonada em latão, válvula de desgaseificação e cinta UV sem costuras para pintura dinâmica de rótulos em CanvasTexture.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span class="mono">SOLAR AMBOIM / DESIGN SYSTEM INTERATIVO</span>
+      <a href="https://www.organicmidia.art/" target="_blank" rel="noopener noreferrer">engineered by <strong>Organic</strong></a>
+    </footer>
+
+    <script>
+      function lum(hex) {
+        const rgb = hex.replace('#','').match(/.{2}/g).map(v => {
+          const c = parseInt(v, 16) / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      }
+      function update() {
+        const bg = document.getElementById('bgSel').value;
+        const fg = document.getElementById('fgSel').value;
+        const l1 = lum(bg), l2 = lum(fg);
+        const r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        const grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA Grande' : 'Falha';
+        document.getElementById('ratioOut').textContent = `${r.toFixed(2)}:1 (${grade})`;
+        const box = document.getElementById('previewBox');
+        box.style.background = bg;
+        box.style.color = fg;
+      }
+      document.getElementById('bgSel').addEventListener('change', update);
+      document.getElementById('fgSel').addEventListener('change', update);
+      update();
+    </script>
+  </body>
+</html>

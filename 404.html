@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 | Extração Fora de Pressão | Solar Amboim</title>
+    <meta name="theme-color" content="#0D0806" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Sora:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #0d0806;
+        color: #f5efe6;
+        font-family: 'Sora', system-ui, sans-serif;
+        padding: 1.5rem;
+      }
+      .card {
+        width: min(100%, 540px);
+        border: 1px solid rgba(245, 239, 230, 0.16);
+        background: #17100c;
+        padding: 2.2rem;
+        border-radius: 4px;
+        text-align: center;
+      }
+      .mono { font-family: 'JetBrains Mono', monospace; color: #d49b54; font-size: 0.78rem; letter-spacing: 0.16em; }
+      h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(2.4rem, 7vw, 3.8rem); font-weight: 500; margin: 0.6rem 0; line-height: 1; }
+      p { color: #c2b29f; font-size: 0.92rem; line-height: 1.6; }
+      .gauge { margin: 1.4rem 0; padding: 1rem; border: 1px solid rgba(212, 155, 84, 0.3); background: #0d0806; }
+      input[type='range'] { width: 100%; accent-color: #d49b54; margin-top: 0.6rem; }
+      .btn {
+        display: inline-block;
+        margin-top: 1.2rem;
+        padding: 0.85rem 1.4rem;
+        background: #d49b54;
+        color: #0d0806;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.86rem;
+        border-radius: 2px;
+      }
+      .seal { display: block; margin-top: 1.5rem; font-size: 0.76rem; color: #c2b29f; text-decoration: none; }
+      .seal strong { color: #d49b54; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mono">ERRO 404 / PRESSÃO PERDIDA</div>
+      <h1>Rota fora de <em>calibragem</em></h1>
+      <p>Esta página não consta na nossa carta. Calibre a pressão para 9,0 bar ou regresse diretamente ao balcão 3D em Miramar.</p>
+      <div class="gauge">
+        <div class="mono" id="barReadout">4.0 BAR / SUB-EXTRAÍDO</div>
+        <input id="barSlider" type="range" min="1" max="12" step="0.5" value="4" aria-label="Calibrar pressão em bar" />
+      </div>
+      <a href="/" class="btn">Voltar ao Solar Amboim</a>
+      <a href="https://www.organicmidia.art/" target="_blank" rel="noopener noreferrer" class="seal">engineered by <strong>Organic</strong></a>
+    </main>
+    <script>
+      const s = document.getElementById('barSlider');
+      const out = document.getElementById('barReadout');
+      s.addEventListener('input', () => {
+        const v = Number(s.value);
+        const state = v === 9 ? 'PONTO IDEAL DE CREMA' : v < 9 ? 'SUB-EXTRAÍDO' : 'SOBRE-PRESSÃO';
+        out.textContent = `${v.toFixed(1)} BAR / ${state}`;
+      });
+    </script>
+  </body>
+</html>
