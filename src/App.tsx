@@ -57,7 +57,7 @@ export const App: React.FC = () => {
   }, [stepFlavor]);
 
   const handleAddItem = useCallback(
-    (item: { id: string; name: string; priceAOA: number; prepMinutes: number }) => {
+    (item: { id: string; name: string; option?: string; priceAOA: number; prepMinutes: number }) => {
       setTray((prev) => {
         const existing = prev.find((p) => p.id === item.id);
         if (existing) {
@@ -105,6 +105,20 @@ export const App: React.FC = () => {
 
   const trayCount = tray.reduce((sum, item) => sum + item.qty, 0);
 
+  const touchStartX = React.useRef<number | null>(null);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const dx = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 52) {
+      stepFlavor(dx < 0 ? 1 : -1);
+    }
+  };
+
   return (
     <div id="topo" className="sa-app">
       <a href="#conteudo" className="sa-skip-link">
@@ -120,8 +134,13 @@ export const App: React.FC = () => {
       <Header trayCount={trayCount} onOpenTray={scrollToMenu} />
 
       <main id="conteudo">
-        {/* ACT I: FULL-BLEED CENTERED 3D HERO — SURPRISE ← / → FLAVOR TRANSFORMATION */}
-        <section className="sa-hero" aria-label="Descoberta 3D de Sabores Solar Amboim">
+        {/* ACT I: FULL-BLEED CENTERED 3D HERO — SURPRISE ← / → & MOBILE SWIPE */}
+        <section
+          className="sa-hero"
+          aria-label="Descoberta 3D de Sabores Solar Amboim"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           {/* Monumental Background Wordmark (Changes live with each surprise flavor!) */}
           <div className="sa-hero-monument" aria-hidden="true">
             <span key={activeFlavor.id} className="sa-monument-word">

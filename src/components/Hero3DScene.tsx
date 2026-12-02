@@ -142,27 +142,30 @@ const FlavorIngredientOrbit: React.FC<{
 
   const tangItems = useMemo(() => {
     const slices: OrbitSpec[] = [
-      { pos: [-1.88, 0.64, 0.08], rot: [0.95, 0.35, -0.2], scale: 0.58, speed: 0.34, phase: 0.6 },
-      { pos: [1.88, 0.74, 0.04], rot: [1.15, -0.45, 0.25], scale: 0.54, speed: 0.38, phase: 2.5 },
-      { pos: [1.52, 0.02, 0.28], rot: [0.78, 0.2, 0.45], scale: 0.44, speed: 0.42, phase: 4.4 },
+      { pos: [-1.85, 0.72, 0.08], rot: [0.35, 0.45, -0.18], scale: 0.56, speed: 0.34, phase: 0.6 },
+      { pos: [1.84, 0.80, 0.04], rot: [0.42, -0.45, 0.22], scale: 0.52, speed: 0.38, phase: 2.5 },
+      { pos: [1.56, 0.16, 0.24], rot: [0.55, -0.25, 0.35], scale: 0.40, speed: 0.42, phase: 4.4 },
     ];
     const cubes: OrbitSpec[] = [
-      { pos: [-1.52, 0.04, 0.26], rot: [0.5, 0.7, 0.3], scale: 0.38, speed: 0.46, phase: 1.4 },
-      { pos: [-1.28, 1.24, -0.26], rot: [0.8, 0.2, 0.6], scale: 0.34, speed: 0.40, phase: 3.5 },
-      { pos: [1.24, 1.26, -0.34], rot: [0.3, 0.9, 0.2], scale: 0.32, speed: 0.44, phase: 5.1 },
+      { pos: [-1.48, 0.16, 0.24], rot: [0.5, 0.7, 0.3], scale: 0.32, speed: 0.46, phase: 1.4 },
+      { pos: [-1.24, 1.28, -0.22], rot: [0.8, 0.2, 0.6], scale: 0.30, speed: 0.40, phase: 3.5 },
+      { pos: [1.22, 1.28, -0.28], rot: [0.3, 0.9, 0.2], scale: 0.28, speed: 0.44, phase: 5.1 },
     ];
     const leaves: OrbitSpec[] = [
-      { pos: [-2.02, 0.16, -0.22], rot: [0.4, 0.5, 0.35], scale: 0.50, speed: 0.36, phase: 0.9 },
-      { pos: [2.04, 0.22, -0.18], rot: [-0.35, -0.6, -0.4], scale: 0.48, speed: 0.32, phase: 3.0 },
-      { pos: [-0.95, 1.05, 0.35], rot: [0.25, 0.9, -0.25], scale: 0.38, speed: 0.45, phase: 5.5 },
+      { pos: [-1.96, 0.22, -0.18], rot: [0.35, 0.5, 0.32], scale: 0.48, speed: 0.36, phase: 0.9 },
+      { pos: [1.96, 0.28, -0.16], rot: [-0.32, -0.6, -0.35], scale: 0.46, speed: 0.32, phase: 3.0 },
+      { pos: [-0.95, 1.12, 0.26], rot: [0.22, 0.85, -0.22], scale: 0.36, speed: 0.45, phase: 5.5 },
     ];
-    // Upgrade ice material cleanly for crisp crystal sparkle
+    // Crisp translucent refractive crystal ice (zero dull opaque grey!)
     const iceMat = new THREE.MeshStandardMaterial({
-      color: '#DDF0FF',
-      roughness: 0.12,
-      metalness: 0.15,
+      color: '#F2FAFF',
+      emissive: '#3C6E63',
+      emissiveIntensity: 0.18,
+      roughness: 0.06,
+      metalness: 0.12,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.36,
+      depthWrite: false,
     });
     cubes.forEach((c) => {
       const clone = ice.scene.clone(true);
@@ -321,33 +324,33 @@ const CenteredVesselRig: React.FC<{
 
       if (name.includes('glass')) {
         mesh.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#FFF8EE'),
+          color: new THREE.Color('#FFFBF5'),
           transparent: true,
-          opacity: 0.28,
-          roughness: 0.06,
-          metalness: 0.18,
-          envMapIntensity: 2.1,
+          opacity: 0.24,
+          roughness: 0.04,
+          metalness: 0.16,
+          envMapIntensity: 2.2,
           depthWrite: false,
         });
         mesh.renderOrder = 3;
       } else if (name.includes('liquid')) {
         mesh.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#5A2208'),
-          emissive: new THREE.Color('#5C2006'),
-          emissiveIntensity: 0.42,
-          roughness: 0.10,
-          metalness: 0.05,
-          envMapIntensity: 1.35,
+          color: new THREE.Color('#6E2808'),
+          emissive: new THREE.Color('#7C2D07'),
+          emissiveIntensity: 0.52,
+          roughness: 0.08,
+          metalness: 0.06,
+          envMapIntensity: 1.4,
         });
         mesh.renderOrder = 1;
       } else if (name.includes('ice')) {
         mesh.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#E2F2FF'),
+          color: new THREE.Color('#EFF8FF'),
           transparent: true,
-          opacity: 0.56,
-          roughness: 0.14,
-          metalness: 0.10,
-          envMapIntensity: 1.8,
+          opacity: 0.34,
+          roughness: 0.08,
+          metalness: 0.12,
+          envMapIntensity: 1.9,
           depthWrite: false,
         });
         mesh.renderOrder = 2;

@@ -1,21 +1,20 @@
-# PROJECT MEMORY — Solar Amboim v2.0 (Living Architecture Log)
+# PROJECT MEMORY — Solar Amboim v3.0 (Living Architecture Log)
 
-## Estado Atual (v2.0 — Revisão Radical de Performance & Direção de Arte)
-- **Projeto:** Solar Amboim — Torrefação & Cafetaria de Especialidade (Experiência 3D Full-Bleed em Luanda).
-- **Stack:** Node.js (Vite 5 + React 18 + TypeScript + Three.js / React Three Fiber + Drei) + Blender 5.3 Python PBR Pipeline.
+## Estado Atual (v3.0 — Nível Organic / Paridade Total Desktop & Mobile)
+- **Projeto:** Solar Amboim — Torrefação & Cafetaria de Especialidade em Luanda.
+- **Stack:** Vite 5 + React 18 + TypeScript + Three.js (`@react-three/fiber`, `@react-three/drei`) + Blender 5.3 PBR Python Pipeline (`622,4 KB` totais nos 10 modelos).
 - **Repositório GitHub:** `Welltonjoao/solar-amboim`
 - **Produção Vercel:** `https://solar-amboim.vercel.app`
 
-## Evolução v1.0 → v2.0 (Decisões Técnicas & Porquês)
-1. **Eliminação Total de Lag (60 FPS reais mesmo em GPU integrada):**
-   - *Problema v1.0:* `<EffectComposer>` (Bloom mipmapBlur + MSAA 4x), `<ContactShadows>` sem `frames={1}` (renderizando 2× extras a 60fps), `shadows` 1024px em tempo real, dois `<Canvas>` WebGL ativos simultaneamente, `Lenis` e 23.184 polígonos base (75k+ com 42 instâncias).
-   - *Resolução v2.0:* Zero pós-processamento pesado, zero real-time shadow maps, sombra radial baked de 1 único quad (`0.01ms`), `<Environment resolution={128} frames={1}>`, `dpr={[1, 1.5]}`, pausa automática de GPU via `IntersectionObserver` (`frameloop={inView ? 'always' : 'never'}`), remoção de `Lenis` e otimização dos **10 modelos Blender 5.3** para **`9.620` polígonos totais (`623,1 KB`)**.
-2. **Hero Full-Bleed Unificada & Troca Surpresa `←` / `→`:**
-   - *Porquê:* Em vez de dividir a Hero em texto à esquerda e caixa 3D à direita com botões exagerados, toda a Hero (`100svh`) é um único palco 3D unificado com o copo centralizado sobre tipografia monumental (`CACAU` / `CANELA` / `TANGERINA`) e apenas duas setas minimalistas `←` e `→` — o visitante descobre o sabor de surpresa.
-3. **Paletas Reativas ao Sabor + 6 Novos Ingredientes 3D Blender:**
-   - **Cacau Amboim (`#1E0F0A` Mogno & `#E8A456` Âmbar):** Grãos Arábica (`coffee-bean.glb`) + Quadrados de Cacau 80% chanfrados (`cocoa-piece.glb`).
-   - **Seda & Canela (`#E8D9C4` Sândalo Creme & `#8E3F1A` Terracota):** Paus de Canela enrolados (`cinnamon-stick.glb`) + Estrelas de Anis de 8 pontas (`star-anise.glb`).
-   - **Âmbar Tangerina (`#0E241C` Verde Botânico Gabela & `#EF7E32` Tangerina):** Rodelas de Tangerina 3D de 9 gomos (`citrus-slice.glb`) + Cubos de Gelo (`ice-cube.glb`) + Folhas Botânicas (`botanical-leaf.glb`).
-4. **Novo Monograma Couture `SA` + Proporção Áurea (`φ = 1.618`):**
-   - Substituído o símbolo circular simples por um monograma `SA` caligráfico em mandorla botânica (4 traços WAAPI).
-   - Escala tipográfica e espaçamento Fibonacci (`8/13/21/34/55/89/144 px`) gerados via `organic-design-tools/golden-scale.mjs` e grelhas `1.618fr : 1fr` (`61,8% / 38,2%`) em toda a página.
+## Evolução v2.0 → v3.0 (Correções Visuais & Elevação de Experiência)
+1. **Colher 100% Assente sobre o Pires (Zero Interseção no Blender 5.3):**
+   - Verificação matemática vértice-a-vértice em `scripts/build-blender-assets.py` garantindo folga `z >= z_saucer(r) + 0.008` em todos os vértices da colher demitasse de latão.
+2. **Sabor `Âmbar Tangerina` Elevado:**
+   - Palhinha encurtada proporcionalmente em `coldbrew-glass.glb` (sem invadir o cabeçalho), líquido âmbar-conhaque luminoso, cubos de gelo cristalinos translúcidos (`opacity: 0.34–0.36`, zero cinzento opaco) e rodelas de tangerina enquadradas de frente/3/4 sem cruzar o texto.
+3. **Secção de Origem & Lata 3D Aberta e Clara (`RoastConfigurator3D.tsx`):**
+   - Removida a moldura retangular fechada à volta da lata; palco aberto com curvas topográficas angolanas, grãos desfocados em profundidade (`FloatingCoffeeField.tsx`), seletor limpo de 3 altitudes, barra de intensidade em 3 níveis e texto conciso sem sobrecarga.
+4. **Carta Interativa & Comanda de Balcão + Fundo Vivo (`MenuCounter.tsx`):**
+   - Grãos de café em bokeh deslocando-se com scroll (`animation-timeline: view()`, zero lag, `0` tells Genjutsu), cartões táteis com personalização de 1 toque (*Clássico / Leite de Aveia*, *Pouco / Extra Gelo*, *Grão / Moído*), Comanda de Barista picotada em desktop e **barra flutuante + sheet deslizante nativa no celular**.
+5. **Fecho com Chave de Ouro (`ConciergeFooter.tsx`) & Swipe Mobile (`App.tsx`):**
+   - Reserva interativa em 3 toques (Ritual → Sessão → Lugares) que gera um **Cartão de Convite de Colecionador numerado (`CONVITE SA-XXX`)** + **Rodapé Monumental `SOLAR AMBOIM`** de largura total com selo `engineered by Organic`.
+   - Gestos de swipe horizontal (`onTouchStart`/`onTouchEnd`) na Hero 3D para rodar os sabores diretamente com o dedo no telemóvel.

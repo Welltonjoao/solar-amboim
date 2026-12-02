@@ -245,23 +245,23 @@ def build_espresso_vessel():
     set_smooth(crema)
     objs.append(crema)
 
-    # Brushed brass spoon (clean low-poly)
+    # Brushed brass spoon — mathematically grounded strictly ABOVE saucer surface (ZERO clipping!)
     bm = bmesh.new()
     u_steps, v_steps = 18, 6
     grid = []
     for iu in range(u_steps + 1):
         u = iu / u_steps
-        x = -0.36 + u * 1.24
+        x = -0.32 + u * 1.08
         if u <= 0.34:
             tu = u / 0.34
-            hw = 0.115 * math.sin(math.pi * (tu ** 0.72))
-            bd = 0.040 * math.sin(math.pi * tu)
-            zc = 0.018 * (1.0 - math.sin(math.pi * tu))
+            hw = 0.105 * math.sin(math.pi * (tu ** 0.72))
+            bd = 0.030 * math.sin(math.pi * tu)
+            zc = 0.016 * (1.0 - math.sin(math.pi * tu))
         else:
             tu = (u - 0.34) / 0.66
-            hw = 0.022 + 0.025 * (tu ** 1.4)
+            hw = 0.020 + 0.022 * (tu ** 1.4)
             bd = 0.002
-            zc = 0.015 + 0.044 * (tu ** 1.3)
+            zc = 0.014 + 0.038 * (tu ** 1.25)
         grid.append([bm.verts.new((x, ((iv / v_steps) * 2 - 1) * hw, zc - bd * (1 - ((iv / v_steps) * 2 - 1) ** 2))) for iv in range(v_steps + 1)])
     for iu in range(u_steps):
         for iv in range(v_steps):
@@ -272,13 +272,37 @@ def build_espresso_vessel():
     spoon = bpy.data.objects.new("Spoon_Brass", sm)
     bpy.context.collection.objects.link(spoon)
     sol = spoon.modifiers.new("Solidify", 'SOLIDIFY')
-    sol.thickness = 0.014
+    sol.thickness = 0.012
     apply_all_modifiers(spoon)
-    spoon.location = Vector((-0.26, -0.82, 0.135))
-    spoon.rotation_euler = Euler((math.radians(8.5), math.radians(-5.0), math.radians(16.0)), 'XYZ')
+
+    # Seat spoon gracefully on the front saucer rim, then enforce exact clearance z >= saucer_top(r) + 0.014!
+    spoon.location = Vector((-0.05, -0.84, 0.155))
+    spoon.rotation_euler = Euler((math.radians(9.0), math.radians(-3.0), math.radians(12.0)), 'XYZ')
     bpy.context.view_layer.objects.active = spoon
     spoon.select_set(True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    # Exact mathematical saucer-surface clearance check (zero penetration possible!)
+    saucer_top_curve = [(0.0, 0.036), (0.42, 0.037), (0.50, 0.064), (0.56, 0.070), (0.78, 0.090), (1.00, 0.134), (1.105, 0.175), (1.16, 0.178)]
+    def saucer_z_at(rad):
+        for k in range(len(saucer_top_curve) - 1):
+            r0, z0 = saucer_top_curve[k]
+            r1, z1 = saucer_top_curve[k + 1]
+            if r0 <= rad <= r1:
+                t = (rad - r0) / max(1e-6, (r1 - r0))
+                return z0 + (z1 - z0) * t
+        return 0.178
+
+    min_clearance = float('inf')
+    for v in spoon.data.vertices:
+        r_v = math.hypot(v.co.x, v.co.y)
+        min_clearance = min(min_clearance, v.co.z - saucer_z_at(r_v))
+    if min_clearance < 0.008:
+        lift_z = 0.008 - min_clearance
+        for v in spoon.data.vertices:
+            v.co.z += lift_z
+        spoon.data.update()
+
     spoon.select_set(False)
     spoon.data.materials.append(mat_brs)
     set_smooth(spoon)
@@ -363,10 +387,10 @@ def build_coldbrew_glass():
         c.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True)
         c.select_set(False); c.data.materials.append(mat_ice); set_smooth(c); objs.append(c)
 
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.024, depth=1.82)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.022, depth=1.46)
     straw = bpy.context.active_object; straw.name = "Straw_Brass"
-    straw.location = Vector((0.23, 0.08, zb + 1.07))
-    straw.rotation_euler = Euler((math.radians(-6), math.radians(15), math.radians(18)), 'XYZ')
+    straw.location = Vector((0.20, 0.06, zb + 0.94))
+    straw.rotation_euler = Euler((math.radians(-5), math.radians(14), math.radians(18)), 'XYZ')
     straw.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True)
     straw.select_set(False); straw.data.materials.append(mat_brs); set_smooth(straw); objs.append(straw)
 

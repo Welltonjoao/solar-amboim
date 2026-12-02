@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Solar Amboim v2.0 — Pure Golden-Ratio (φ = 1.618) & Full-Bleed 3D Layout
-   Zero lag, zero boxed hero split, smooth 700ms flavor-world palette morph!
+   Solar Amboim v3.0 — Organic Level Stylesheet (φ = 1.618 Desktop & Mobile)
+   Bokeh Coffee Depth Field, Open 3D Roast Stage, Craft Barista Comanda,
+   Golden-Key Invitation Finale & Monumental Couture Footer
    ========================================================================== */
 
 *,
@@ -69,7 +70,6 @@ a {
   top: 16px;
 }
 
-/* Preloader */
 .sa-preloader {
   position: fixed;
   inset: 0;
@@ -79,8 +79,10 @@ a {
   background-color: #1e0f0a;
 }
 
-/* Golden-Ratio Layout Utilities */
+/* Layout & Golden Ratio */
 .sa-wrap {
+  position: relative;
+  z-index: 2;
   width: min(100%, var(--max-w));
   margin-inline: auto;
   padding-inline: var(--gutter);
@@ -89,13 +91,6 @@ a {
 .sa-phi-split {
   display: grid;
   grid-template-columns: minmax(0, var(--phi-major)) minmax(0, var(--phi-minor));
-  gap: clamp(var(--space-4), 4vw, var(--space-5));
-  align-items: start;
-}
-
-.sa-phi-split-rev {
-  display: grid;
-  grid-template-columns: minmax(0, var(--phi-minor)) minmax(0, var(--phi-major));
   gap: clamp(var(--space-4), 4vw, var(--space-5));
   align-items: start;
 }
@@ -114,18 +109,7 @@ a {
   color: var(--accent);
 }
 
-.sa-eyebrow-sm {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: var(--space-1);
-}
-
-.sa-band--paper .sa-eyebrow,
-.sa-band--paper .sa-eyebrow-sm {
+.sa-band--paper .sa-eyebrow {
   color: var(--paper-accent);
 }
 
@@ -139,12 +123,9 @@ a {
   max-width: 17ch;
 }
 
-.sa-h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  line-height: 1.12;
+.sa-h2--center {
+  max-width: 22ch;
+  margin-inline: auto;
 }
 
 .sa-h3-sm {
@@ -216,7 +197,47 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Header (Transparent Over Unified Full-Bleed Hero!)
+   Living Bokeh Coffee Bean Background Field (Zero-Lag Scroll-Driven Parallax!)
+   -------------------------------------------------------------------------- */
+.sa-band--atmospheric,
+.sa-finale {
+  position: relative;
+  overflow: hidden;
+}
+
+.sa-bokeh-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+@keyframes saBeanDrift {
+  from {
+    transform: translate3d(0, 28px, 0) rotate(var(--bean-rot));
+  }
+  to {
+    transform: translate3d(0, -34px, 0) rotate(calc(var(--bean-rot) + 28deg));
+  }
+}
+
+.sa-bokeh-bean {
+  position: absolute;
+  transform: rotate(var(--bean-rot));
+  will-change: transform;
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  [data-motion='full'] .sa-bokeh-bean {
+    animation: saBeanDrift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Header
    -------------------------------------------------------------------------- */
 .sa-header {
   position: fixed;
@@ -336,7 +357,6 @@ a {
   background: var(--surface);
   font-size: 0.82rem;
   cursor: pointer;
-  transition: background-color var(--dur-flavor) ease, border-color var(--dur-flavor) ease;
 }
 
 .sa-tray-count {
@@ -357,14 +377,19 @@ a {
   display: none;
 }
 
-/* Mobile Drawer */
-.sa-drawer-backdrop {
+.sa-drawer-backdrop,
+.sa-sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 120;
   background: rgba(10, 5, 3, 0.72);
   display: flex;
   justify-content: flex-end;
+}
+
+.sa-sheet-backdrop {
+  align-items: flex-end;
+  justify-content: center;
 }
 
 .sa-drawer {
@@ -375,6 +400,23 @@ a {
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
+}
+
+.sa-sheet {
+  width: 100%;
+  max-height: 82svh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 1px solid var(--hairline-strong);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sa-sheet-close-row {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .sa-drawer-top {
@@ -399,8 +441,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   ACT I: UNIFIED FULL-BLEED CENTERED 3D HERO (φ = 61.8% Visual / 38.2% Frame)
-   Whole canvas spans 100vw × 100svh seamlessly over the flavor-reactive ground!
+   ACT I: FULL-BLEED CENTERED 3D HERO
    -------------------------------------------------------------------------- */
 .sa-hero {
   position: relative;
@@ -412,11 +453,10 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: radial-gradient(circle at 50% 44%, var(--bg-glow) 0%, var(--bg) 68%);
+  background: radial-gradient(circle at 50% 42%, var(--bg-glow) 0%, var(--bg) 68%);
   transition: background var(--dur-flavor) var(--ease-expo);
 }
 
-/* Monumental Display Word behind Centered 3D Cup */
 .sa-hero-monument {
   position: absolute;
   inset: 0;
@@ -425,18 +465,18 @@ a {
   justify-content: center;
   pointer-events: none;
   z-index: 1;
-  padding-bottom: 12vh;
+  padding-bottom: 14vh;
   user-select: none;
 }
 
 @keyframes saWordReveal {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -451,7 +491,6 @@ a {
   animation: saWordReveal 620ms var(--ease-expo) both;
 }
 
-/* Full-Bleed 3D Stage (Entire Hero is ONE Unified 3D World!) */
 .sa-hero-canvas-full {
   position: absolute;
   inset: 0;
@@ -466,10 +505,9 @@ a {
   cursor: grabbing;
 }
 
-/* Pure Minimalist ← and → Surprise Flavor Controls */
 .sa-arrow-btn {
   position: absolute;
-  top: 46%;
+  top: 44%;
   transform: translateY(-50%);
   z-index: 10;
   width: 54px;
@@ -483,18 +521,13 @@ a {
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-tactile),
     border-color var(--dur-fast) ease,
-    background-color var(--dur-flavor) ease,
-    color var(--dur-flavor) ease;
+    background-color var(--dur-flavor) ease;
 }
 
 .sa-arrow-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
   transform: translateY(-50%) scale(1.06);
-}
-
-.sa-arrow-btn:active {
-  transform: translateY(-50%) scale(0.95);
 }
 
 .sa-arrow-btn--prev {
@@ -505,7 +538,6 @@ a {
   right: var(--gutter);
 }
 
-/* Quiet Golden-Ratio Bottom Editorial Dock */
 .sa-hero-dock {
   position: relative;
   z-index: 8;
@@ -555,7 +587,7 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.25rem;
+  gap: 0.2rem;
   font-size: var(--text-xs);
   color: var(--ink-muted);
 }
@@ -566,7 +598,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Alternating Chromatic Bands (Fibonacci Vertical Rhythm)
+   Bands
    -------------------------------------------------------------------------- */
 .sa-band {
   padding-block: clamp(var(--space-6), 8vw, var(--space-7));
@@ -598,89 +630,154 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   ACT II: SIMPLIFIED 3D ROAST TIN (Golden Ratio 61.8% / 38.2%)
+   ACT II: OPEN ATMOSPHERIC 3D ROAST ORIGIN SHOWCASE (ZERO BOX!)
    -------------------------------------------------------------------------- */
-.sa-tin-stage {
-  background-color: var(--paper-surface);
-  border: 1px solid var(--paper-hairline);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.sa-tin-stage-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--text-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--paper-muted);
-}
-
-.sa-tin-canvas {
+.sa-roast-topo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28%;
   width: 100%;
-  height: clamp(320px, 44vh, 440px);
-  cursor: grab;
-  touch-action: pan-y;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--paper-ink);
 }
 
-.sa-tin-canvas:active {
-  cursor: grabbing;
-}
-
-.sa-roast-panel {
+.sa-roast-center {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.sa-lot-list {
+.sa-roast-head {
+  text-align: center;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--paper-hairline);
-}
-
-.sa-lot-row {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--paper-hairline);
-  border-left: 2px solid transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
-.sa-lot-row.is-active {
+.sa-origin-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 5px;
+  border: 1px solid var(--paper-hairline);
+  border-radius: var(--radius-pill);
   background: var(--paper-surface);
-  border-left-color: var(--paper-accent);
 }
 
-.sa-lot-kicker {
-  display: block;
-  font-size: 0.68rem;
+.sa-origin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.62rem 1.2rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--paper-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.sa-origin-pill.is-active {
+  background: var(--paper-ink);
+  color: var(--paper-bg);
+}
+
+.sa-origin-pill .sa-mono {
+  font-size: 0.72rem;
+  opacity: 0.78;
+}
+
+.sa-roast-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, var(--phi-major)) minmax(0, var(--phi-minor));
+  align-items: center;
+  gap: clamp(var(--space-3), 4vw, var(--space-5));
+}
+
+.sa-tin-open-stage {
+  width: 100%;
+}
+
+.sa-tin-canvas--open {
+  width: 100%;
+  height: clamp(340px, 48vh, 470px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.sa-tin-canvas--open:active {
+  cursor: grabbing;
+}
+
+.sa-origin-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-left: 2px solid var(--paper-accent);
+  animation: saWordReveal 420ms var(--ease-expo) both;
+}
+
+.sa-origin-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--paper-accent);
-  margin-bottom: 0.2rem;
 }
 
-.sa-lot-name {
+.sa-origin-title {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-weight: 500;
+  line-height: 1.06;
 }
 
-.sa-lot-story {
+.sa-origin-short {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--paper-muted);
+  line-height: 1.65;
+}
+
+.sa-roast-meter {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--paper-hairline);
+  border-bottom: 1px solid var(--paper-hairline);
+}
+
+.sa-meter-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sa-meter-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.sa-meter-dot {
+  width: 24px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-hairline);
+}
+
+.sa-meter-dot.is-on {
+  background: var(--paper-accent);
 }
 
 .sa-notes-row {
@@ -691,14 +788,27 @@ a {
 
 .sa-note-chip {
   font-size: var(--text-xs);
-  padding: 0.32rem 0.72rem;
+  padding: 0.34rem 0.78rem;
   border: 1px solid var(--paper-hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--paper-surface);
 }
 
+.sa-origin-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.sa-origin-price {
+  font-size: var(--text-xl);
+  color: var(--paper-ink);
+}
+
 /* --------------------------------------------------------------------------
-   ACT III: INTERACTIVE MENU & STICKY COUNTER TRAY (61.8% / 38.2%)
+   ACT III: CREATIVE MENU CARDS + CRAFT BARISTA COMANDA + MOBILE DOCK
    -------------------------------------------------------------------------- */
 .sa-menu-filters {
   display: flex;
@@ -708,14 +818,13 @@ a {
 }
 
 .sa-filter-tab {
-  padding: 0.55rem 1.05rem;
-  border-radius: var(--radius-sm);
+  padding: 0.54rem 1.1rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: transparent;
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 
 .sa-filter-tab.is-active {
@@ -732,23 +841,37 @@ a {
   align-items: start;
 }
 
-.sa-menu-list {
-  border-top: 1px solid var(--hairline);
-}
-
-.sa-menu-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.sa-menu-row-main {
+.sa-menu-cards {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-2);
+}
+
+.sa-menu-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-tactile);
+}
+
+.sa-menu-card:hover {
+  border-color: var(--hairline-strong);
+  transform: translateY(-2px);
+}
+
+.sa-menu-card.is-selected {
+  border-color: var(--accent);
+}
+
+.sa-menu-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
 .sa-menu-row-title {
@@ -771,50 +894,75 @@ a {
 }
 
 .sa-menu-desc {
-  margin: 0;
+  margin: 0.25rem 0 0;
   font-size: var(--text-sm);
   color: var(--ink-muted);
-  max-width: 50ch;
-}
-
-.sa-menu-row-action {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-shrink: 0;
 }
 
 .sa-menu-price {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   white-space: nowrap;
+  color: var(--accent);
+}
+
+.sa-menu-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.sa-opt-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sa-opt-chip {
+  padding: 0.3rem 0.68rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.sa-opt-chip.is-active {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface-raised);
 }
 
 .sa-add-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.48rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--hairline-strong);
-  background: var(--surface);
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
   font-size: var(--text-xs);
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .sa-add-btn:hover {
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: var(--accent);
 }
 
 .sa-qty-control {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.28rem 0.42rem;
+  gap: 0.55rem;
+  padding: 0.28rem 0.5rem;
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface-raised);
   font-size: var(--text-xs);
 }
@@ -828,14 +976,15 @@ a {
   border: none;
   background: transparent;
   cursor: pointer;
-  color: var(--ink);
 }
 
-.sa-tray-card {
+/* Craft Barista Comanda Ticket */
+.sa-comanda-card {
   position: sticky;
   top: 5.5rem;
   background: var(--surface);
   border: 1px solid var(--hairline-strong);
+  border-top: 3px solid var(--accent);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   display: flex;
@@ -843,12 +992,22 @@ a {
   gap: var(--space-3);
 }
 
-.sa-tray-card-head {
+.sa-comanda-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--hairline);
+}
+
+.sa-comanda-tag {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.sa-comanda-perforation {
+  border-top: 1px dashed var(--hairline-strong);
 }
 
 .sa-text-link {
@@ -863,6 +1022,7 @@ a {
 .sa-tray-empty {
   font-size: var(--text-sm);
   color: var(--ink-muted);
+  margin: 0;
 }
 
 .sa-tray-items {
@@ -889,13 +1049,11 @@ a {
 
 .sa-tray-item-sub {
   display: block;
-  font-size: var(--text-xs);
+  font-size: 0.72rem;
   color: var(--ink-muted);
 }
 
 .sa-tray-summary {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -938,8 +1096,38 @@ a {
   color: var(--ink-muted);
 }
 
+/* Mobile Floating Comanda Bar */
+.sa-mobile-comanda-bar {
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 14px;
+  z-index: 55;
+}
+
+.sa-mobile-comanda-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sa-mobile-comanda-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
 /* --------------------------------------------------------------------------
-   ACT IV: GOLDEN RATIO 61.8% / 38.2% EDITORIAL PHOTOGRAPHY (ZERO OVERLAYS!)
+   ACT IV: ATELIER MOSAIC (61.8% / 38.2%)
    -------------------------------------------------------------------------- */
 .sa-atelier-phi {
   display: grid;
@@ -982,8 +1170,8 @@ a {
 
 @keyframes saPhotoReveal {
   from {
-    opacity: 0.7;
-    transform: translateY(18px);
+    opacity: 0.72;
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -1000,56 +1188,100 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   ACT V: BOOKING CONCIERGE & FOOTER
+   ACT V: GOLDEN-KEY RESERVATION INVITATION & MONUMENTAL CLOSING FOOTER
    -------------------------------------------------------------------------- */
-.sa-booking-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.sa-finale-head {
+  text-align: center;
+  margin-bottom: var(--space-5);
 }
 
-.sa-visit-facts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--hairline);
+.sa-invite-builder {
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: clamp(var(--space-4), 3.5vw, var(--space-5));
 }
 
-.sa-visit-fact {
+.sa-invite-form {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sa-step-block {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
-.sa-visit-fact svg {
+.sa-step-lbl {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: var(--accent);
-  flex-shrink: 0;
-  margin-top: 0.2rem;
 }
 
-.sa-visit-fact strong {
-  display: block;
+.sa-ritual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sa-ritual-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
   font-size: var(--text-sm);
 }
 
-.sa-visit-fact span {
-  font-size: var(--text-sm);
+.sa-ritual-card .sa-mono {
+  font-size: 0.7rem;
   color: var(--ink-muted);
 }
 
-.sa-booking-form-wrap {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  padding: clamp(var(--space-4), 3vw, var(--space-5));
+.sa-ritual-card.is-active {
+  border-color: var(--accent);
+  background: var(--surface-raised);
 }
 
-.sa-form {
-  display: flex;
-  flex-direction: column;
+.sa-ritual-card.is-active .sa-mono {
+  color: var(--accent);
+}
+
+.sa-step-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
   gap: var(--space-3);
+}
+
+.sa-slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sa-slot-pill {
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.sa-slot-pill.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .sa-field-row {
@@ -1072,9 +1304,8 @@ a {
   color: var(--ink-muted);
 }
 
-.sa-field input,
-.sa-field select {
-  padding: 0.75rem 0.9rem;
+.sa-field input {
+  padding: 0.78rem 0.95rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
   background: var(--bg);
@@ -1082,8 +1313,7 @@ a {
   font-size: var(--text-sm);
 }
 
-.sa-field input:focus,
-.sa-field select:focus {
+.sa-field input:focus {
   border-color: var(--accent);
   outline: none;
 }
@@ -1096,24 +1326,115 @@ a {
   border-color: #5ea368;
 }
 
-.sa-booking-done {
+/* Collector's Golden Pass on Confirmation */
+.sa-collector-pass {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: var(--space-4);
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+.sa-pass-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sa-pass-code {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--accent);
+  letter-spacing: 0.14em;
+}
+
+.sa-pass-confirm-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+
+.sa-pass-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
-.sa-booking-done-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--accent-ink);
-  display: grid;
-  place-items: center;
+.sa-pass-lbl {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
 }
 
-/* Footer */
+.sa-pass-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--hairline-strong);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* House Card beside Invitation */
+.sa-house-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-house-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.sa-house-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sa-house-meta {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sa-visit-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.sa-visit-fact svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.sa-visit-fact strong {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.sa-visit-fact span {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* Monumental Couture Closing Footer */
 .sa-footer {
   background-color: var(--bg);
   color: var(--ink);
@@ -1121,47 +1442,45 @@ a {
   padding-block: var(--space-5) var(--space-4);
 }
 
-.sa-footer-top {
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.sa-footer-brand-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.sa-footer-title {
-  display: block;
+.sa-footer-monument {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: 1.05;
+  font-size: clamp(2.8rem, 11.2vw, 10.6rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--ink);
+  padding-block: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+  user-select: none;
 }
 
-.sa-footer-sub {
+.sa-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
   font-size: var(--text-xs);
   color: var(--ink-muted);
 }
 
-.sa-footer-note {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-  max-width: 48ch;
+.sa-footer-brand-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .sa-footer-btn-group {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
+  gap: 8px;
 }
 
 .sa-footer-ctrl {
-  padding: 0.48rem 0.85rem;
-  border-radius: var(--radius-sm);
+  padding: 0.44rem 0.82rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: var(--surface);
   font-size: var(--text-xs);
@@ -1173,15 +1492,9 @@ a {
   color: var(--accent);
 }
 
-.sa-footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
+.sa-organic-seal {
+  font-size: var(--text-sm);
+  color: var(--ink);
 }
 
 .sa-organic-seal strong {
@@ -1190,19 +1503,16 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Responsive Precision (Tablet, Laptop 1366x630 & Real iPhone Safari 390x664)
+   Responsive Parity (First-Class Mobile 390x664 = Same Quality as Desktop!)
    -------------------------------------------------------------------------- */
 @media (max-width: 980px) {
   .sa-phi-split,
-  .sa-phi-split-rev,
+  .sa-roast-showcase,
   .sa-menu-layout,
   .sa-atelier-phi,
-  .sa-hero-dock-grid {
+  .sa-hero-dock-grid,
+  .sa-step-row {
     grid-template-columns: 1fr;
-  }
-
-  .sa-tray-card {
-    position: static;
   }
 
   .sa-hero-dock-actions {
@@ -1222,26 +1532,25 @@ a {
   }
 
   .sa-mobile-only {
+    display: block;
+  }
+
+  .sa-icon-btn.sa-mobile-only {
     display: inline-flex;
   }
 
   .sa-atelier-minor,
-  .sa-field-row {
+  .sa-ritual-grid,
+  .sa-field-row,
+  .sa-pass-grid {
     grid-template-columns: 1fr;
   }
 
-  .sa-menu-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .sa-menu-row-action {
-    width: 100%;
-    justify-content: space-between;
+  .sa-footer {
+    padding-bottom: 5.5rem;
   }
 }
 
-/* Real iPhone Safari 390x664 Golden-Ratio Mobile Hero */
 @media (max-width: 520px) {
   .sa-hero {
     min-height: 100svh;
@@ -1253,7 +1562,7 @@ a {
   }
 
   .sa-monument-word {
-    font-size: 4.3rem;
+    font-size: 4.2rem;
   }
 
   .sa-arrow-btn {
@@ -1284,7 +1593,37 @@ a {
     width: 100%;
   }
 
+  .sa-origin-pills {
+    width: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  .sa-origin-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .sa-tin-canvas--open {
+    height: 300px;
+  }
+
+  .sa-origin-card {
+    padding: var(--space-3);
+  }
+
+  .sa-origin-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .sa-photo-frame--major {
-    min-height: 240px;
+    min-height: 230px;
+  }
+
+  .sa-footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
