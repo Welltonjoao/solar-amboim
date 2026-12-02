@@ -3,23 +3,19 @@ import { Check, MapPin, Clock, Sparkles } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 
 interface ConciergeFooterProps {
-  theme: 'dark' | 'light';
   reducedMotion: boolean;
-  onToggleTheme: () => void;
   onToggleMotion: () => void;
   onReplayIntro: () => void;
 }
 
 export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
-  theme,
   reducedMotion,
-  onToggleTheme,
   onToggleMotion,
   onReplayIntro,
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [experience, setExperience] = useState('Mesa de Prova Guiada (Cupping)');
+  const [experience, setExperience] = useState('Prova Guiada de Três Sabores');
   const [guests, setGuests] = useState('2 pessoas');
   const [submitted, setSubmitted] = useState(false);
 
@@ -31,36 +27,36 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
 
   return (
     <>
-      <section id="reservas" className="sa-band sa-band--paper">
+      <section id="reservas" className="sa-band sa-band--dark">
         <div className="sa-wrap">
-          <div className="sa-booking-grid">
+          <div className="sa-booking-grid sa-phi-split-rev">
             <div className="sa-booking-info">
               <p className="sa-eyebrow">Visita & Mesa de Prova</p>
-              <h2 className="sa-h2">Reserve uma prova comentada com o nosso mestre de torra</h2>
+              <h2 className="sa-h2">Reserve a sua mesa de prova em Miramar</h2>
               <p className="sa-lead">
-                Todas as sextas e sábados abrimos a sala de prova para sessões íntimas de 45
-                minutos comparando três altitudes angolanas lado a lado.
+                Sessões privadas de 45 minutos às sextas e sábados com o mestre de torra,
+                comparando as colheitas do Amboim, Gabela e Uíge.
               </p>
 
               <div className="sa-visit-facts">
                 <div className="sa-visit-fact">
-                  <MapPin size={18} />
+                  <MapPin size={17} />
                   <div>
                     <strong>Casa Solar Amboim</strong>
                     <span>Rua da Missão, Miramar, Luanda</span>
                   </div>
                 </div>
                 <div className="sa-visit-fact">
-                  <Clock size={18} />
+                  <Clock size={17} />
                   <div>
-                    <strong>Horário de Abertura</strong>
+                    <strong>Horário</strong>
                     <span>Segunda a Sábado 07:00 às 20:00 / Domingo 08:30 às 18:00</span>
                   </div>
                 </div>
                 <div className="sa-visit-fact">
-                  <Sparkles size={18} />
+                  <Sparkles size={17} />
                   <div>
-                    <strong>Contacto Editorial</strong>
+                    <strong>Contacto</strong>
                     <span className="sa-mono">mesa@solaramboim.example</span>
                   </div>
                 </div>
@@ -75,19 +71,18 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
                   </div>
                   <h3 className="sa-h3">Pré-reserva registada para {name}</h3>
                   <p className="sa-body-text">
-                    Recebemos o seu pedido de <strong>{experience}</strong> ({guests}). Esta é uma
-                    experiência demonstrativa da casa fictícia Solar Amboim.
+                    Pedido demonstrativo guardado para <strong>{experience}</strong> ({guests}).
                   </p>
                   <button
                     type="button"
-                    className="sa-btn sa-btn--paper-primary"
+                    className="sa-btn sa-btn--primary"
                     onClick={() => {
                       setSubmitted(false);
                       setName('');
                       setEmail('');
                     }}
                   >
-                    Fazer nova marcação
+                    Nova reserva
                   </button>
                 </div>
               ) : (
@@ -125,9 +120,9 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
                         value={experience}
                         onChange={(e) => setExperience(e.target.value)}
                       >
-                        <option>Mesa de Prova Guiada (Cupping)</option>
+                        <option>Prova Guiada de Três Sabores</option>
                         <option>Mesa no Balcão de Travertino</option>
-                        <option>Visita à Torrefação + Lote 250g</option>
+                        <option>Visita à Torrefação + Lata 250g</option>
                       </select>
                     </div>
 
@@ -141,12 +136,12 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
                         <option>1 pessoa</option>
                         <option>2 pessoas</option>
                         <option>4 pessoas</option>
-                        <option>6 pessoas (Sala Privada)</option>
+                        <option>6 pessoas</option>
                       </select>
                     </div>
                   </div>
 
-                  <button type="submit" className="sa-btn sa-btn--paper-primary sa-btn--full">
+                  <button type="submit" className="sa-btn sa-btn--primary sa-btn--full">
                     Confirmar Pré-Reserva
                   </button>
                 </form>
@@ -158,27 +153,24 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
 
       <footer className="sa-footer">
         <div className="sa-wrap">
-          <div className="sa-footer-top">
+          <div className="sa-footer-top sa-phi-split">
             <div className="sa-footer-brand">
               <div className="sa-footer-brand-row">
-                <BrandMark size={36} />
+                <BrandMark size={38} />
                 <div>
                   <strong className="sa-footer-title">Solar Amboim</strong>
                   <span className="sa-footer-sub">Torrefação & Cafetaria de Especialidade</span>
                 </div>
               </div>
               <p className="sa-footer-note">
-                Marca conceptual de cafetaria de especialidade construída com modelos 3D PBR
-                esculpidos em Blender 5.3 e renderização em tempo real em Three.js.
+                Experiência 3D de alta fluidez com 10 ativos esculpidos em Blender 5.3, proporção
+                áurea φ = 1,618 e paletas cromáticas reativas a cada sabor.
               </p>
             </div>
 
             <div className="sa-footer-controls">
-              <span className="sa-eyebrow-sm">Controlos & Documentação</span>
+              <span className="sa-eyebrow-sm">Controlos & Sistema</span>
               <div className="sa-footer-btn-group">
-                <button type="button" className="sa-footer-ctrl" onClick={onToggleTheme}>
-                  {theme === 'dark' ? 'Modo Pergaminho' : 'Noite de Torra'}
-                </button>
                 <button type="button" className="sa-footer-ctrl" onClick={onToggleMotion}>
                   {reducedMotion ? 'Ativar animações 3D' : 'Reduzir animações'}
                 </button>
@@ -196,7 +188,7 @@ export const ConciergeFooter: React.FC<ConciergeFooterProps> = ({
           </div>
 
           <div className="sa-footer-bottom">
-            <span className="sa-mono">SOLAR AMBOIM LUANDA / PROJETO CONCEPTUAL 3D</span>
+            <span className="sa-mono">SOLAR AMBOIM LUANDA / BLENDER 5.3 + THREE.JS</span>
             <a
               href="https://www.organicmidia.art/"
               target="_blank"

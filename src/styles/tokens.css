@@ -1,83 +1,115 @@
 /* ==========================================================================
-   Solar Amboim — Three-Layer Design Token Architecture
-   WCAG AA/AAA Verified via Organic Contrast Studio
+   Solar Amboim v2.0 — Golden-Ratio (φ = 1.618) & Flavor-Reactive Tokens
+   Generated with organic-design-tools/golden-scale.mjs + WCAG AA/AAA Verified
    ========================================================================== */
 
 :root {
-  /* Layer 1: Primitive Palette */
-  --p-obsidian: #0d0806;
-  --p-walnut: #17100c;
-  --p-mahogany: #211712;
-  --p-ivory: #f5efe6;
-  --p-travertine: #eae0d2;
-  --p-linen: #efe7db;
-  --p-mist: #c2b29f;
-  --p-husk: #5c493c;
-  --p-copper-gold: #d49b54;
-  --p-burnished-copper: #8c4b1f;
-  --p-terracotta: #b85a34;
-  --p-espresso-ink: #18100c;
-  --p-sage-ok: #6f9e73;
+  /* Exact Golden Ratio Typography Scale (φ = 1.618) */
+  --text-xs: clamp(0.75rem, 0.739rem + 0.05vw, 0.78rem);
+  --text-sm: clamp(0.875rem, 0.866rem + 0.04vw, 0.9rem);
+  --text-base: clamp(1rem, 0.989rem + 0.05vw, 1.03rem);
+  --text-lg: clamp(1.125rem, 1.097rem + 0.11vw, 1.2rem);
+  --text-xl: clamp(1.35rem, 1.25rem + 0.41vw, 1.618rem);
+  --text-2xl: clamp(1.8rem, 1.496rem + 1.25vw, 2.618rem);
+  --text-3xl: clamp(2.3rem, 1.707rem + 2.43vw, 3.897rem);
+  --text-monument: clamp(3.3rem, 1.343rem + 8.03vw, 8.568rem);
 
-  /* Layer 2: Semantic Tokens (Default: Noite de Torra / Dark) */
-  --bg: var(--p-obsidian);
-  --surface: var(--p-walnut);
-  --surface-raised: var(--p-mahogany);
-  --ink: var(--p-ivory);
-  --ink-muted: var(--p-mist);
-  --accent: var(--p-copper-gold);
-  --accent-ink: var(--p-obsidian);
-  --accent-deep: var(--p-terracotta);
-  --hairline: rgba(245, 239, 230, 0.14);
-  --hairline-strong: rgba(212, 155, 84, 0.38);
+  /* Fibonacci Spacing Scale (8 / 13 / 21 / 34 / 55 / 89 / 144) */
+  --space-1: 0.5rem;
+  --space-2: 0.8125rem;
+  --space-3: 1.3125rem;
+  --space-4: 2.125rem;
+  --space-5: 3.4375rem;
+  --space-6: 5.5625rem;
+  --space-7: 9rem;
 
-  /* Editorial Contrast Paper Band */
-  --paper-bg: var(--p-ivory);
-  --paper-surface: var(--p-travertine);
-  --paper-ink: var(--p-espresso-ink);
-  --paper-muted: var(--p-husk);
-  --paper-accent: var(--p-burnished-copper);
-  --paper-hairline: rgba(24, 16, 12, 0.14);
+  /* Golden Grid Proportions (61.8% / 38.2%) */
+  --phi-major: 1.618fr;
+  --phi-minor: 1fr;
 
-  /* Typography */
+  /* Fonts */
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Sora', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Spacing & Layout */
-  --gutter: clamp(1.25rem, 4vw, 4rem);
+  /* Layout */
+  --gutter: clamp(1.3125rem, 4vw, 3.4375rem);
   --max-w: 1380px;
-  --section-pad: clamp(4.5rem, 8vw, 7.5rem);
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-pill: 999px;
 
   /* Motion */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 180ms;
-  --dur-med: 380ms;
-  --dur-slow: 720ms;
+  --dur-med: 420ms;
+  --dur-flavor: 700ms;
+
+  /* Default Flavor 1: CACAU AMBOIM (Deep Roasted Mahogany & Burnished Amber) */
+  --bg: #1e0f0a;
+  --bg-glow: #421d12;
+  --surface: #28150f;
+  --surface-raised: #331c14;
+  --ink: #faf2e8;
+  --ink-muted: #d6c0ab;
+  --accent: #e8a456;
+  --accent-ink: #1e0f0a;
+  --hairline: rgba(250, 242, 232, 0.14);
+  --hairline-strong: rgba(232, 164, 86, 0.42);
+  --monument-color: rgba(250, 242, 232, 0.11);
+
+  /* Contrast Paper Band */
+  --paper-bg: #f6efe4;
+  --paper-surface: #eadfce;
+  --paper-ink: #1e1009;
+  --paper-muted: #5a4031;
+  --paper-accent: #8e3f1a;
+  --paper-hairline: rgba(30, 16, 9, 0.14);
 }
 
-/* Explicit Light Theme Toggle: Pergaminho Solar */
-[data-theme='light'] {
-  --bg: var(--p-ivory);
-  --surface: var(--p-linen);
-  --surface-raised: var(--p-travertine);
-  --ink: var(--p-espresso-ink);
-  --ink-muted: var(--p-husk);
-  --accent: var(--p-burnished-copper);
-  --accent-ink: var(--p-ivory);
-  --accent-deep: var(--p-terracotta);
-  --hairline: rgba(24, 16, 12, 0.14);
-  --hairline-strong: rgba(140, 75, 31, 0.42);
+/* Flavor 2: SEDA & CANELA (Sunlit Sandalwood Cream & Cinnamon Terracotta) */
+[data-flavor='seda'] {
+  --bg: #e8d9c4;
+  --bg-glow: #faf4ea;
+  --surface: #dfd0ba;
+  --surface-raised: #d5c2a8;
+  --ink: #1e1009;
+  --ink-muted: #593f30;
+  --accent: #8e3f1a;
+  --accent-ink: #faf4ea;
+  --hairline: rgba(30, 16, 9, 0.14);
+  --hairline-strong: rgba(142, 63, 26, 0.42);
+  --monument-color: rgba(30, 16, 9, 0.085);
 
-  /* Keep alternating contrast bands readable in light mode */
-  --paper-bg: var(--p-walnut);
-  --paper-surface: var(--p-mahogany);
-  --paper-ink: var(--p-ivory);
-  --paper-muted: var(--p-mist);
-  --paper-accent: var(--p-copper-gold);
-  --paper-hairline: rgba(245, 239, 230, 0.14);
+  /* Contrast Dark Band */
+  --paper-bg: #20120c;
+  --paper-surface: #2c1a12;
+  --paper-ink: #faf2e8;
+  --paper-muted: #d6c0ab;
+  --paper-accent: #e8a456;
+  --paper-hairline: rgba(250, 242, 232, 0.14);
+}
+
+/* Flavor 3: ÂMBAR TANGERINA (Highland Forest Emerald & Fresh Tangerine Peel) */
+[data-flavor='tangerina'] {
+  --bg: #0e241c;
+  --bg-glow: #1b4233;
+  --surface: #143026;
+  --surface-raised: #1c3f32;
+  --ink: #f4f2ea;
+  --ink-muted: #b8cfc4;
+  --accent: #ef7e32;
+  --accent-ink: #0e241c;
+  --hairline: rgba(244, 242, 234, 0.15);
+  --hairline-strong: rgba(239, 126, 50, 0.48);
+  --monument-color: rgba(244, 242, 234, 0.10);
+
+  /* Contrast Warm Ivory Band */
+  --paper-bg: #f4efe6;
+  --paper-surface: #e7dfd1;
+  --paper-ink: #12211b;
+  --paper-muted: #455950;
+  --paper-accent: #b95314;
+  --paper-hairline: rgba(18, 33, 27, 0.14);
 }

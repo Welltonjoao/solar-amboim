@@ -14,8 +14,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'postprocessing'],
-          motion: ['gsap', 'lenis'],
+          r3f: ['@react-three/fiber', '@react-three/drei'],
         },
       },
     },

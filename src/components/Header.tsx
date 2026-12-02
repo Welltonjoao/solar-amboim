@@ -1,36 +1,36 @@
-import React, { useState } from 'react';
-import { Menu, ShoppingBag, Sun, Moon, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 
 interface HeaderProps {
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
   trayCount: number;
   onOpenTray: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  theme,
-  onToggleTheme,
-  trayCount,
-  onOpenTray,
-}) => {
+export const Header: React.FC<HeaderProps> = ({ trayCount, onOpenTray }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navLinks = [
     { href: '#torra', label: 'Torra 3D' },
     { href: '#menu', label: 'Carta' },
     { href: '#atelier', label: 'Atelier' },
-    { href: '#origem', label: 'Origem' },
     { href: '#reservas', label: 'Reservas' },
   ];
 
   return (
     <>
-      <header className="sa-header">
+      <header className={`sa-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="sa-header-inner">
-          <a href="#topo" className="sa-brand" aria-label="Solar Amboim, voltar ao início">
-            <BrandMark size={30} />
+          <a href="#topo" className="sa-brand" aria-label="Solar Amboim, início">
+            <BrandMark size={34} />
             <span className="sa-brand-text">
               <span className="sa-brand-name">Solar Amboim</span>
               <span className="sa-brand-sub">Luanda</span>
@@ -48,25 +48,11 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="sa-header-actions">
             <button
               type="button"
-              className="sa-icon-btn sa-desktop-only"
-              onClick={onToggleTheme}
-              aria-label={
-                theme === 'dark'
-                  ? 'Mudar para modo Pergaminho claro'
-                  : 'Mudar para modo Noite de Torra escuro'
-              }
-              title={theme === 'dark' ? 'Modo Pergaminho' : 'Modo Noite de Torra'}
-            >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-
-            <button
-              type="button"
               className="sa-tray-trigger"
               onClick={onOpenTray}
-              aria-label={`Abrir bandeja do balcão com ${trayCount} itens`}
+              aria-label={`Abrir bandeja com ${trayCount} itens`}
             >
-              <ShoppingBag size={16} />
+              <ShoppingBag size={15} />
               <span className="sa-desktop-only">Bandeja</span>
               <span className="sa-mono sa-tray-count">{trayCount}</span>
             </button>
@@ -75,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               className="sa-icon-btn sa-mobile-only"
               onClick={() => setMenuOpen(true)}
-              aria-label="Abrir menu de navegação"
+              aria-label="Abrir menu"
               aria-expanded={menuOpen}
             >
               <Menu size={20} />
@@ -84,7 +70,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </header>
 
-      {/* Clean Mobile Drawer */}
       {menuOpen && (
         <div className="sa-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="sa-drawer">
@@ -118,18 +103,6 @@ export const Header: React.FC<HeaderProps> = ({
                 Design System
               </a>
             </nav>
-            <div className="sa-drawer-footer">
-              <button
-                type="button"
-                className="sa-btn sa-btn--ghost sa-btn--full"
-                onClick={() => {
-                  onToggleTheme();
-                  setMenuOpen(false);
-                }}
-              >
-                {theme === 'dark' ? 'Ativar Modo Pergaminho' : 'Ativar Noite de Torra'}
-              </button>
-            </div>
           </div>
         </div>
       )}

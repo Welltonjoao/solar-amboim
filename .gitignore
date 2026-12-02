@@ -6,3 +6,6 @@ dist
 scripts/blender-previews
 *.log
 .DS_Store
+
+.vercel
+.env*

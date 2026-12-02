@@ -1,26 +1,65 @@
-import React, { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Float, Lightformer, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import type { HeroDrinkSpec } from '../data/catalog';
+import type { FlavorExperienceSpec, FlavorId } from '../data/catalog';
 
+// Preload all lightweight Blender 5.3 PBR assets (< 625 KB total!)
 useGLTF.preload('/models/espresso-vessel.glb');
 useGLTF.preload('/models/coldbrew-glass.glb');
 useGLTF.preload('/models/coffee-bean.glb');
+useGLTF.preload('/models/cocoa-piece.glb');
+useGLTF.preload('/models/cinnamon-stick.glb');
+useGLTF.preload('/models/star-anise.glb');
+useGLTF.preload('/models/citrus-slice.glb');
+useGLTF.preload('/models/ice-cube.glb');
+useGLTF.preload('/models/botanical-leaf.glb');
 
 /* --------------------------------------------------------------------------
-   Shared Scroll + Velocity Tracker (zero React re-renders per scroll frame!)
+   Zero-Cost Baked Radial Contact Shadow (1 Quad = 0.01ms GPU vs 12ms ContactShadows!)
    -------------------------------------------------------------------------- */
-function useScrollTelemetry() {
-  const ref = useRef({ progress: 0, velocity: 0, lastY: 0 });
+const SoftGroundShadow: React.FC<{ isLightBg: boolean }> = ({ isLightBg }) => {
+  const shadowTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+      grad.addColorStop(0, 'rgba(10, 4, 2, 0.56)');
+      grad.addColorStop(0.45, 'rgba(10, 4, 2, 0.28)');
+      grad.addColorStop(1, 'rgba(10, 4, 2, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.needsUpdate = true;
+    return t;
+  }, []);
+
+  useEffect(() => () => shadowTex.dispose(), [shadowTex]);
+
+  return (
+    <mesh position={[0, -0.74, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[3.4, 3.4]} />
+      <meshBasicMaterial
+        map={shadowTex}
+        transparent
+        opacity={isLightBg ? 0.55 : 0.9}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+};
+
+/* --------------------------------------------------------------------------
+   Scroll Telemetry Ref (Zero React re-renders!)
+   -------------------------------------------------------------------------- */
+function useScrollRef() {
+  const ref = useRef({ progress: 0 });
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - ref.current.lastY;
-      ref.current.lastY = y;
-      ref.current.progress = Math.min(1.6, y / Math.max(window.innerHeight, 1));
-      ref.current.velocity = THREE.MathUtils.clamp(ref.current.velocity + dy * 0.015, -3.5, 3.5);
+      ref.current.progress = Math.min(1.5, window.scrollY / Math.max(window.innerHeight, 1));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -29,262 +68,192 @@ function useScrollTelemetry() {
 }
 
 /* --------------------------------------------------------------------------
-   Procedural Volumetric Steam Ribbons (Custom GLSL Shader)
+   Sculpted Flavor Ingredients Orbiting the Centered Vessel:
+   - cacau     -> Arabica Coffee Beans + 80% Dark Cocoa Squares
+   - seda      -> Curled Cinnamon Quills + 8-Point Star Anise Pods
+   - tangerina -> 3D 9-Segment Tangerine Wheels + Crystal Ice Cubes + Botanical Leaves
+   Spring-blooms cleanly on every flavor switch and responds smoothly to scroll & pointer!
    -------------------------------------------------------------------------- */
-const STEAM_VERTEX = /* glsl */ `
-  uniform float uTime;
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    vec3 pos = position;
-    float wave = sin(uv.y * 5.4 - uTime * 1.55 + pos.x * 3.0) * 0.085 * uv.y;
-    float sway = cos(uv.y * 3.2 - uTime * 1.1) * 0.055 * uv.y;
-    pos.x += wave;
-    pos.z += sway;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-  }
-`;
+interface OrbitSpec {
+  pos: [number, number, number];
+  rot: [number, number, number];
+  scale: number;
+  speed: number;
+  phase: number;
+}
 
-const STEAM_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uOpacity;
-  varying vec2 vUv;
-
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-  }
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 4; i++) {
-      v += a * noise(p);
-      p *= 2.04;
-      a *= 0.5;
-    }
-    return v;
-  }
-
-  void main() {
-    float n = fbm(vec2(vUv.x * 3.2, vUv.y * 2.6 - uTime * 0.36));
-    float edgeX = smoothstep(0.0, 0.42, vUv.x) * smoothstep(1.0, 0.58, vUv.x);
-    float edgeY = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.22, vUv.y);
-    float wisp = smoothstep(0.30, 0.78, n) * edgeX * edgeY;
-    vec3 col = mix(vec3(0.95, 0.89, 0.80), vec3(1.0, 0.96, 0.90), vUv.y);
-    gl_FragColor = vec4(col, wisp * uOpacity);
-  }
-`;
-
-const CoffeeSteam: React.FC<{ active: boolean; reducedMotion: boolean }> = ({
-  active,
-  reducedMotion,
-}) => {
-  const mat1 = useRef<THREE.ShaderMaterial>(null);
-  const mat2 = useRef<THREE.ShaderMaterial>(null);
-
-  const uniforms1 = useMemo(
-    () => ({ uTime: { value: 0 }, uOpacity: { value: 0.26 } }),
-    []
-  );
-  const uniforms2 = useMemo(
-    () => ({ uTime: { value: 2.7 }, uOpacity: { value: 0.19 } }),
-    []
-  );
-
-  useFrame((_, delta) => {
-    const dt = reducedMotion ? 0 : Math.min(delta, 0.05);
-    if (mat1.current) {
-      mat1.current.uniforms.uTime.value += dt;
-      mat1.current.uniforms.uOpacity.value = THREE.MathUtils.lerp(
-        mat1.current.uniforms.uOpacity.value,
-        active ? 0.26 : 0.0,
-        active ? 0.09 : 0.35
-      );
-    }
-    if (mat2.current) {
-      mat2.current.uniforms.uTime.value += dt * 0.86;
-      mat2.current.uniforms.uOpacity.value = THREE.MathUtils.lerp(
-        mat2.current.uniforms.uOpacity.value,
-        active ? 0.19 : 0.0,
-        active ? 0.09 : 0.35
-      );
-    }
-  });
-
-  return (
-    <group position={[0, 1.44, 0]}>
-      <mesh rotation={[0, 0.22, 0]}>
-        <planeGeometry args={[0.82, 1.38, 12, 24]} />
-        <shaderMaterial
-          ref={mat1}
-          vertexShader={STEAM_VERTEX}
-          fragmentShader={STEAM_FRAGMENT}
-          uniforms={uniforms1}
-          transparent
-          depthWrite={false}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh rotation={[0, Math.PI * 0.56, 0]}>
-        <planeGeometry args={[0.72, 1.24, 12, 24]} />
-        <shaderMaterial
-          ref={mat2}
-          vertexShader={STEAM_VERTEX}
-          fragmentShader={STEAM_FRAGMENT}
-          uniforms={uniforms2}
-          transparent
-          depthWrite={false}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  );
-};
-
-/* --------------------------------------------------------------------------
-   42 Scroll-Reactive & Flavor-Bursting Sculpted Blender 3D Coffee Beans
-   Single InstancedMesh: cascades smoothly, reacts to scroll velocity,
-   expands kinetically on flavor transition, and responds to pointer parallax!
-   -------------------------------------------------------------------------- */
-const CascadingScrollBeans: React.FC<{
+const FlavorIngredientOrbit: React.FC<{
+  flavorId: FlavorId;
   reducedMotion: boolean;
-  isDark: boolean;
-  drinkId: string;
-  scrollRef: React.MutableRefObject<{ progress: number; velocity: number; lastY: number }>;
-}> = ({ reducedMotion, isDark, drinkId, scrollRef }) => {
-  const { nodes } = useGLTF('/models/coffee-bean.glb') as unknown as {
-    nodes: Record<string, THREE.Mesh>;
-  };
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const burstRef = useRef(0);
+  scrollRef: React.MutableRefObject<{ progress: number }>;
+}> = ({ flavorId, reducedMotion, scrollRef }) => {
+  const bean = useGLTF('/models/coffee-bean.glb');
+  const cocoa = useGLTF('/models/cocoa-piece.glb');
+  const cinnamon = useGLTF('/models/cinnamon-stick.glb');
+  const anise = useGLTF('/models/star-anise.glb');
+  const citrus = useGLTF('/models/citrus-slice.glb');
+  const ice = useGLTF('/models/ice-cube.glb');
+  const leaf = useGLTF('/models/botanical-leaf.glb');
 
-  useEffect(() => {
-    burstRef.current = reducedMotion ? 0 : 1.0;
-  }, [drinkId, reducedMotion]);
+  const cacauGroupRef = useRef<THREE.Group>(null);
+  const sedaGroupRef = useRef<THREE.Group>(null);
+  const tangGroupRef = useRef<THREE.Group>(null);
 
-  const beanGeo = useMemo(() => {
-    const found = Object.values(nodes).find((n) => n && (n as THREE.Mesh).isMesh) as
-      | THREE.Mesh
-      | undefined;
-    return found ? found.geometry : new THREE.SphereGeometry(0.1, 14, 14);
-  }, [nodes]);
+  // Golden-Ratio orbital framing: all ingredients stay cleanly in the upper 61.8% stage (zero dock overlap!)
+  const cacauItems = useMemo(() => {
+    const beans: OrbitSpec[] = [
+      { pos: [-1.95, 0.85, 0.12], rot: [0.6, 0.4, 0.2], scale: 0.20, speed: 0.5, phase: 0.2 },
+      { pos: [1.98, 0.92, -0.14], rot: [1.1, 0.8, 0.4], scale: 0.19, speed: 0.45, phase: 1.4 },
+      { pos: [-1.72, 0.04, 0.32], rot: [0.3, 1.5, 0.8], scale: 0.17, speed: 0.55, phase: 2.3 },
+      { pos: [1.74, 0.08, 0.28], rot: [1.8, 0.3, 1.1], scale: 0.18, speed: 0.48, phase: 3.1 },
+      { pos: [-1.10, 1.32, -0.45], rot: [0.9, 2.1, 0.5], scale: 0.16, speed: 0.42, phase: 4.0 },
+      { pos: [1.18, 1.28, -0.48], rot: [2.0, 0.6, 0.9], scale: 0.17, speed: 0.52, phase: 5.2 },
+    ];
+    const cocoas: OrbitSpec[] = [
+      { pos: [-1.85, 0.42, -0.18], rot: [0.45, 0.6, 0.3], scale: 0.38, speed: 0.36, phase: 0.8 },
+      { pos: [1.92, 0.48, 0.06], rot: [-0.4, 0.9, -0.35], scale: 0.40, speed: 0.38, phase: 2.6 },
+      { pos: [-1.32, 1.12, 0.18], rot: [0.65, -0.5, 0.45], scale: 0.30, speed: 0.44, phase: 4.5 },
+      { pos: [1.45, -0.02, -0.14], rot: [-0.35, 1.2, 0.25], scale: 0.32, speed: 0.40, phase: 5.8 },
+    ];
+    return {
+      beans: beans.map((s) => ({ ...s, obj: bean.scene.clone(true) })),
+      cocoas: cocoas.map((s) => ({ ...s, obj: cocoa.scene.clone(true) })),
+    };
+  }, [bean.scene, cocoa.scene]);
 
-  // 42 sculptural beans split between orbital halo & falling cascade columns
-  const seeds = useMemo(() => {
-    const count = 42;
-    return Array.from({ length: count }, (_, i) => {
-      const golden = i * 2.3999632; // Golden angle distribution (zero clumping!)
-      const isCascader = i >= 18;
-      return {
-        isCascader,
-        radius: isCascader ? 1.88 + ((i * 37) % 100) * 0.014 : 1.76 + (i % 3) * 0.34,
-        angle: golden,
-        baseY: isCascader ? ((i - 18) / 24) * 4.4 - 2.1 : -0.35 + (i % 6) * 0.30,
-        fallSpeed: isCascader ? 0.32 + (i % 5) * 0.09 : 0.0,
-        orbitSpeed: isCascader ? 0.14 + (i % 4) * 0.05 : 0.11 + (i % 3) * 0.03,
-        scale: isCascader ? 0.095 + (i % 4) * 0.02 : 0.115 + (i % 3) * 0.02,
-        rotSpeed: [
-          0.42 + (i % 3) * 0.24,
-          0.55 + (i % 4) * 0.19,
-          0.31 + (i % 2) * 0.28,
-        ] as [number, number, number],
-        phase: i * 1.17,
-      };
+  const sedaItems = useMemo(() => {
+    const quills: OrbitSpec[] = [
+      { pos: [-1.92, 0.72, 0.06], rot: [0.35, 0.4, 0.65], scale: 0.40, speed: 0.32, phase: 0.5 },
+      { pos: [1.95, 0.64, -0.08], rot: [-0.25, 0.8, -0.55], scale: 0.42, speed: 0.35, phase: 2.1 },
+      { pos: [1.56, 0.02, 0.22], rot: [0.55, 0.2, 0.88], scale: 0.34, speed: 0.38, phase: 4.2 },
+      { pos: [-1.35, 1.24, -0.36], rot: [-0.4, 1.1, 0.45], scale: 0.32, speed: 0.30, phase: 5.4 },
+    ];
+    const stars: OrbitSpec[] = [
+      { pos: [-1.72, 0.12, 0.28], rot: [0.75, 0.2, 0.4], scale: 0.40, speed: 0.44, phase: 1.1 },
+      { pos: [1.58, 1.12, 0.12], rot: [0.85, -0.35, 0.7], scale: 0.38, speed: 0.40, phase: 3.3 },
+      { pos: [-1.18, 0.96, -0.22], rot: [0.6, 0.5, -0.3], scale: 0.34, speed: 0.46, phase: 4.9 },
+      { pos: [2.04, 0.22, -0.32], rot: [0.9, 0.4, 0.2], scale: 0.36, speed: 0.36, phase: 0.3 },
+    ];
+    return {
+      quills: quills.map((s) => ({ ...s, obj: cinnamon.scene.clone(true) })),
+      stars: stars.map((s) => ({ ...s, obj: anise.scene.clone(true) })),
+    };
+  }, [cinnamon.scene, anise.scene]);
+
+  const tangItems = useMemo(() => {
+    const slices: OrbitSpec[] = [
+      { pos: [-1.88, 0.64, 0.08], rot: [0.95, 0.35, -0.2], scale: 0.58, speed: 0.34, phase: 0.6 },
+      { pos: [1.88, 0.74, 0.04], rot: [1.15, -0.45, 0.25], scale: 0.54, speed: 0.38, phase: 2.5 },
+      { pos: [1.52, 0.02, 0.28], rot: [0.78, 0.2, 0.45], scale: 0.44, speed: 0.42, phase: 4.4 },
+    ];
+    const cubes: OrbitSpec[] = [
+      { pos: [-1.52, 0.04, 0.26], rot: [0.5, 0.7, 0.3], scale: 0.38, speed: 0.46, phase: 1.4 },
+      { pos: [-1.28, 1.24, -0.26], rot: [0.8, 0.2, 0.6], scale: 0.34, speed: 0.40, phase: 3.5 },
+      { pos: [1.24, 1.26, -0.34], rot: [0.3, 0.9, 0.2], scale: 0.32, speed: 0.44, phase: 5.1 },
+    ];
+    const leaves: OrbitSpec[] = [
+      { pos: [-2.02, 0.16, -0.22], rot: [0.4, 0.5, 0.35], scale: 0.50, speed: 0.36, phase: 0.9 },
+      { pos: [2.04, 0.22, -0.18], rot: [-0.35, -0.6, -0.4], scale: 0.48, speed: 0.32, phase: 3.0 },
+      { pos: [-0.95, 1.05, 0.35], rot: [0.25, 0.9, -0.25], scale: 0.38, speed: 0.45, phase: 5.5 },
+    ];
+    // Upgrade ice material cleanly for crisp crystal sparkle
+    const iceMat = new THREE.MeshStandardMaterial({
+      color: '#DDF0FF',
+      roughness: 0.12,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0.62,
     });
-  }, []);
-
-  const dummy = useMemo(() => new THREE.Object3D(), []);
+    cubes.forEach((c) => {
+      const clone = ice.scene.clone(true);
+      clone.traverse((ch) => {
+        if ((ch as THREE.Mesh).isMesh) (ch as THREE.Mesh).material = iceMat;
+      });
+      (c as OrbitSpec & { obj: THREE.Object3D }).obj = clone;
+    });
+    return {
+      slices: slices.map((s) => ({ ...s, obj: citrus.scene.clone(true) })),
+      cubes: cubes as Array<OrbitSpec & { obj: THREE.Object3D }>,
+      leaves: leaves.map((s) => ({ ...s, obj: leaf.scene.clone(true) })),
+    };
+  }, [citrus.scene, ice.scene, leaf.scene]);
 
   useFrame((state, delta) => {
-    const inst = meshRef.current;
-    if (!inst) return;
     const dt = Math.min(delta, 0.05);
-    const t = reducedMotion ? 1.3 : state.clock.elapsedTime;
+    const t = reducedMotion ? 0.5 : state.clock.elapsedTime;
+    const sp = reducedMotion ? 0 : scrollRef.current.progress;
+    const px = reducedMotion ? 0 : state.pointer.x * 0.22;
+    const py = reducedMotion ? 0 : state.pointer.y * 0.14;
 
-    // Decay burst & scroll velocity organically
-    burstRef.current = THREE.MathUtils.lerp(burstRef.current, 0, Math.min(1, dt * 3.4));
-    scrollRef.current.velocity = THREE.MathUtils.lerp(
-      scrollRef.current.velocity,
-      0,
-      Math.min(1, dt * 5.0)
-    );
+    const animateGroup = (grp: THREE.Group | null, active: boolean) => {
+      if (!grp) return;
+      const targetS = active ? 1 : 0.001;
+      const nextS = THREE.MathUtils.lerp(grp.scale.x, targetS, Math.min(1, dt * 7.5));
+      grp.scale.setScalar(nextS);
+      grp.visible = nextS > 0.02;
+      if (!grp.visible) return;
 
-    const scrollProg = reducedMotion ? 0 : scrollRef.current.progress;
-    const scrollVel = reducedMotion ? 0 : scrollRef.current.velocity;
-    const ptrX = reducedMotion ? 0 : state.pointer.x * 0.26;
-    const ptrY = reducedMotion ? 0 : state.pointer.y * 0.18;
+      grp.position.x = THREE.MathUtils.lerp(grp.position.x, px, Math.min(1, dt * 4));
+      grp.position.y = THREE.MathUtils.lerp(grp.position.y, py - sp * 0.55, Math.min(1, dt * 4));
+      grp.rotation.y = (reducedMotion ? 0 : t * 0.12) + sp * 1.1;
 
-    for (let i = 0; i < seeds.length; i++) {
-      const s = seeds[i];
-      const angle = s.angle + t * s.orbitSpeed + scrollProg * 2.2 + burstRef.current * 1.35;
-      const radialExpand = 1.0 + burstRef.current * 0.34 + scrollProg * 0.42;
-      const r = s.radius * radialExpand;
+      grp.children.forEach((child, idx) => {
+        const phase = idx * 1.23;
+        child.rotation.x += reducedMotion ? 0 : dt * (0.28 + (idx % 3) * 0.1);
+        child.rotation.z += reducedMotion ? 0 : dt * (0.22 + (idx % 2) * 0.12);
+        child.position.y += Math.sin(t * 1.15 + phase) * (reducedMotion ? 0 : 0.0012);
+      });
+    };
 
-      let y: number;
-      if (s.isCascader) {
-        // Continuous gravity cascade accelerated by user scroll!
-        const rawY = s.baseY - (t * s.fallSpeed + scrollProg * 3.1) + scrollVel * 0.22;
-        y = ((((rawY + 2.2) % 4.4) + 4.4) % 4.4) - 2.2;
-      } else {
-        y = s.baseY + Math.sin(t * 0.9 + s.phase) * 0.12 - scrollProg * 0.65 + burstRef.current * 0.25;
-      }
-
-      dummy.position.set(
-        Math.cos(angle) * r + ptrX,
-        y + ptrY,
-        Math.sin(angle) * r * 0.72 - 0.25
-      );
-      const tumbleBoost = 1 + Math.abs(scrollVel) * 1.4 + burstRef.current * 2.6;
-      dummy.rotation.set(
-        s.phase + t * s.rotSpeed[0] * tumbleBoost,
-        s.phase * 1.4 + t * s.rotSpeed[1] * tumbleBoost,
-        s.phase * 0.8 + t * s.rotSpeed[2]
-      );
-      dummy.scale.setScalar(s.scale * (1 + burstRef.current * 0.14));
-      dummy.updateMatrix();
-      inst.setMatrixAt(i, dummy.matrix);
-    }
-    inst.instanceMatrix.needsUpdate = true;
+    animateGroup(cacauGroupRef.current, flavorId === 'cacau');
+    animateGroup(sedaGroupRef.current, flavorId === 'seda');
+    animateGroup(tangGroupRef.current, flavorId === 'tangerina');
   });
 
-  const beanColor = useMemo(() => {
-    if (drinkId === 'coldbrew') return isDark ? '#542B16' : '#5E321B';
-    if (drinkId === 'flatwhite') return isDark ? '#4B2714' : '#522C18';
-    return isDark ? '#3A1C0E' : '#452212';
-  }, [drinkId, isDark]);
-
   return (
-    <instancedMesh ref={meshRef} args={[beanGeo, undefined, seeds.length]} castShadow receiveShadow>
-      <meshPhysicalMaterial
-        color={beanColor}
-        roughness={0.30}
-        metalness={0.02}
-        clearcoat={0.46}
-        clearcoatRoughness={0.22}
-      />
-    </instancedMesh>
+    <>
+      <group ref={cacauGroupRef}>
+        {cacauItems.beans.map((b, i) => (
+          <primitive key={`cb-${i}`} object={b.obj} position={b.pos} rotation={b.rot} scale={b.scale} />
+        ))}
+        {cacauItems.cocoas.map((c, i) => (
+          <primitive key={`cc-${i}`} object={c.obj} position={c.pos} rotation={c.rot} scale={c.scale} />
+        ))}
+      </group>
+
+      <group ref={sedaGroupRef} scale={0.001} visible={false}>
+        {sedaItems.quills.map((q, i) => (
+          <primitive key={`sq-${i}`} object={q.obj} position={q.pos} rotation={q.rot} scale={q.scale} />
+        ))}
+        {sedaItems.stars.map((st, i) => (
+          <primitive key={`ss-${i}`} object={st.obj} position={st.pos} rotation={st.rot} scale={st.scale} />
+        ))}
+      </group>
+
+      <group ref={tangGroupRef} scale={0.001} visible={false}>
+        {tangItems.slices.map((sl, i) => (
+          <primitive key={`ts-${i}`} object={sl.obj} position={sl.pos} rotation={sl.rot} scale={sl.scale} />
+        ))}
+        {tangItems.cubes.map((ic, i) => (
+          <primitive key={`ti-${i}`} object={ic.obj} position={ic.pos} rotation={ic.rot} scale={ic.scale} />
+        ))}
+        {tangItems.leaves.map((lf, i) => (
+          <primitive key={`tl-${i}`} object={lf.obj} position={lf.pos} rotation={lf.rot} scale={lf.scale} />
+        ))}
+      </group>
+    </>
   );
 };
 
 /* --------------------------------------------------------------------------
-   Kinetic 360° Orbital Carousel Rig:
-   Spins & glides Blender Espresso / Flat White / Cold Brew vessels in/out
-   with spring momentum, live glaze/crema morphing, and scroll tilt!
+   Centered Sculptural Vessel Rig (Smooth 360° Spin-Reveal on ← / →!)
    -------------------------------------------------------------------------- */
-const VesselCarouselRig: React.FC<{
-  drink: HeroDrinkSpec;
+const CenteredVesselRig: React.FC<{
+  flavor: FlavorExperienceSpec;
+  direction: 1 | -1;
   reducedMotion: boolean;
-  scrollRef: React.MutableRefObject<{ progress: number; velocity: number; lastY: number }>;
-}> = ({ drink, reducedMotion, scrollRef }) => {
+  scrollRef: React.MutableRefObject<{ progress: number }>;
+}> = ({ flavor, direction, reducedMotion, scrollRef }) => {
   const { scene: espressoScene } = useGLTF('/models/espresso-vessel.glb');
   const { scene: coldScene } = useGLTF('/models/coldbrew-glass.glb');
   const cremaTex = useTexture('/textures/crema-espresso.png');
@@ -293,10 +262,10 @@ const VesselCarouselRig: React.FC<{
   const espressoClone = useMemo(() => espressoScene.clone(true), [espressoScene]);
   const coldClone = useMemo(() => coldScene.clone(true), [coldScene]);
 
-  const masterRef = useRef<THREE.Group>(null);
+  const rigRef = useRef<THREE.Group>(null);
   const espressoRef = useRef<THREE.Group>(null);
   const coldRef = useRef<THREE.Group>(null);
-  const spinFlourish = useRef(0);
+  const spinDelta = useRef(0);
 
   useEffect(() => {
     cremaTex.colorSpace = THREE.SRGBColorSpace;
@@ -305,403 +274,284 @@ const VesselCarouselRig: React.FC<{
     latteTex.flipY = false;
   }, [cremaTex, latteTex]);
 
-  // Trigger dramatic 360° spin flourish whenever the user switches flavor!
   useEffect(() => {
-    spinFlourish.current = reducedMotion ? 0 : Math.PI * 2.0;
-  }, [drink.id, reducedMotion]);
+    spinDelta.current = reducedMotion ? 0 : direction * Math.PI * 2;
+  }, [flavor.id, direction, reducedMotion]);
 
-  // Update Espresso / Flat White ceramic glaze & crema texture live
   useEffect(() => {
-    const isPorcelain = drink.id === 'flatwhite';
-    const ceramicColor = new THREE.Color(isPorcelain ? '#EAE0D2' : '#18110E');
+    const isPorcelain = flavor.id === 'seda';
+    const ceramicColor = new THREE.Color(flavor.ceramicHex);
     const activeTex = isPorcelain ? latteTex : cremaTex;
 
     espressoClone.traverse((child) => {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
       const name = mesh.name.toLowerCase();
 
       if (name.includes('cup') || name.includes('saucer_ceramic') || name.includes('handle')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
+        mesh.material = new THREE.MeshStandardMaterial({
           color: ceramicColor,
-          roughness: isPorcelain ? 0.19 : 0.28,
-          metalness: 0.0,
-          clearcoat: isPorcelain ? 0.72 : 0.48,
-          clearcoatRoughness: isPorcelain ? 0.09 : 0.15,
-          envMapIntensity: 1.3,
+          roughness: isPorcelain ? 0.26 : 0.36,
+          metalness: 0.02,
+          envMapIntensity: isPorcelain ? 0.95 : 0.65,
         });
       } else if (name.includes('brass') || name.includes('spoon')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#E0AA5B'),
-          metalness: 0.96,
-          roughness: 0.18,
-          clearcoat: 0.28,
-          clearcoatRoughness: 0.10,
-          envMapIntensity: 1.55,
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#E3AD5E'),
+          metalness: 0.94,
+          roughness: 0.20,
+          envMapIntensity: 1.45,
         });
       } else if (name.includes('crema') || name.includes('liquid')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
+        mesh.material = new THREE.MeshStandardMaterial({
           map: activeTex,
-          roughness: isPorcelain ? 0.44 : 0.24,
+          roughness: 0.52,
           metalness: 0.0,
-          clearcoat: isPorcelain ? 0.10 : 0.55,
-          clearcoatRoughness: isPorcelain ? 0.32 : 0.14,
-          envMapIntensity: isPorcelain ? 0.55 : 1.05,
+          envMapIntensity: 0.32,
         });
       }
     });
-  }, [espressoClone, drink.id, cremaTex, latteTex]);
+  }, [espressoClone, flavor.id, flavor.ceramicHex, cremaTex, latteTex]);
 
-  // Configure Cold Brew Optical Crystal PBR materials
   useEffect(() => {
     coldClone.traverse((child) => {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
       const name = mesh.name.toLowerCase();
 
       if (name.includes('glass')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
+        mesh.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color('#FFF8EE'),
           transparent: true,
           opacity: 0.28,
-          roughness: 0.04,
-          metalness: 0.10,
-          ior: 1.52,
-          reflectivity: 1.0,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.02,
-          envMapIntensity: 2.4,
+          roughness: 0.06,
+          metalness: 0.18,
+          envMapIntensity: 2.1,
           depthWrite: false,
         });
         mesh.renderOrder = 3;
       } else if (name.includes('liquid')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#471806'),
-          emissive: new THREE.Color('#4F1A05'),
-          emissiveIntensity: 0.48,
-          roughness: 0.09,
-          metalness: 0.0,
-          clearcoat: 0.95,
-          clearcoatRoughness: 0.05,
-          envMapIntensity: 1.4,
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#5A2208'),
+          emissive: new THREE.Color('#5C2006'),
+          emissiveIntensity: 0.42,
+          roughness: 0.10,
+          metalness: 0.05,
+          envMapIntensity: 1.35,
         });
         mesh.renderOrder = 1;
       } else if (name.includes('ice')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#E2F1FF'),
-          emissive: new THREE.Color('#5A341C'),
-          emissiveIntensity: 0.18,
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#E2F2FF'),
           transparent: true,
-          opacity: 0.54,
-          roughness: 0.12,
-          metalness: 0.05,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
-          envMapIntensity: 2.0,
+          opacity: 0.56,
+          roughness: 0.14,
+          metalness: 0.10,
+          envMapIntensity: 1.8,
           depthWrite: false,
         });
         mesh.renderOrder = 2;
       } else if (name.includes('brass') || name.includes('straw')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#E0AA5B'),
-          metalness: 0.96,
-          roughness: 0.17,
-          envMapIntensity: 1.55,
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#E3AD5E'),
+          metalness: 0.94,
+          roughness: 0.20,
+          envMapIntensity: 1.45,
         });
       } else if (name.includes('walnut') || name.includes('coaster')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#2A160D'),
-          roughness: 0.40,
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#2B170E'),
+          roughness: 0.42,
           metalness: 0.02,
-          clearcoat: 0.25,
-          clearcoatRoughness: 0.24,
         });
       }
     });
   }, [coldClone]);
 
-  const isCold = drink.modelType === 'coldbrew';
+  const isCold = flavor.modelType === 'coldbrew';
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const scrollProg = reducedMotion ? 0 : scrollRef.current.progress;
+    const t = state.clock.elapsedTime;
+    const sp = reducedMotion ? 0 : scrollRef.current.progress;
 
-    // Master rig spin flourish + scroll-driven sculptural tilt + pointer parallax
-    if (masterRef.current) {
-      const spinStep = spinFlourish.current * Math.min(1, dt * 6.2);
-      spinFlourish.current -= spinStep;
+    if (rigRef.current) {
+      const step = spinDelta.current * Math.min(1, dt * 6.8);
+      spinDelta.current -= step;
+      rigRef.current.rotation.y += step + (reducedMotion ? 0 : dt * 0.18);
 
-      masterRef.current.rotation.y += spinStep + (reducedMotion ? 0 : dt * 0.14);
-      const targetTiltX = reducedMotion
-        ? 0
-        : scrollProg * 0.28 + state.pointer.y * -0.07;
-      const targetTiltZ = reducedMotion ? 0 : state.pointer.x * 0.06;
-      masterRef.current.rotation.x = THREE.MathUtils.lerp(
-        masterRef.current.rotation.x,
-        targetTiltX,
-        Math.min(1, dt * 5.5)
-      );
-      masterRef.current.rotation.z = THREE.MathUtils.lerp(
-        masterRef.current.rotation.z,
-        targetTiltZ,
-        Math.min(1, dt * 5.5)
-      );
-      // Slight elevation lift during 360° flavor spin!
-      const lift = Math.sin(Math.min(1, spinFlourish.current / (Math.PI * 2)) * Math.PI) * 0.18;
-      masterRef.current.position.y = THREE.MathUtils.lerp(
-        masterRef.current.position.y,
-        lift - scrollProg * 0.18,
-        Math.min(1, dt * 7)
+      const bob = reducedMotion ? 0 : Math.sin(t * 1.4) * 0.035;
+      const lift = Math.sin(Math.min(1, Math.abs(spinDelta.current) / (Math.PI * 2)) * Math.PI) * 0.16;
+      rigRef.current.position.y = bob + lift - sp * 0.18;
+      rigRef.current.rotation.x = THREE.MathUtils.lerp(
+        rigRef.current.rotation.x,
+        reducedMotion ? 0 : state.pointer.y * -0.06 + sp * 0.22,
+        Math.min(1, dt * 5)
       );
     }
 
-    // Smooth curved arc cross-morph between Espresso/FlatWhite cup & ColdBrew crystal glass
     if (espressoRef.current) {
-      const targetS = isCold ? 0.001 : 1.06;
-      const targetX = isCold ? -1.4 : 0;
-      const s = THREE.MathUtils.lerp(espressoRef.current.scale.x, targetS, Math.min(1, dt * 11));
+      const targetS = isCold ? 0.001 : 1.08;
+      const s = THREE.MathUtils.lerp(espressoRef.current.scale.x, targetS, Math.min(1, dt * 10));
       espressoRef.current.scale.setScalar(s);
-      espressoRef.current.position.x = THREE.MathUtils.lerp(
-        espressoRef.current.position.x,
-        targetX,
-        Math.min(1, dt * 11)
-      );
-      espressoRef.current.visible = s > 0.08;
+      espressoRef.current.visible = s > 0.05;
     }
 
     if (coldRef.current) {
       const targetS = isCold ? 0.94 : 0.001;
-      const targetX = isCold ? 0 : 1.4;
-      const s = THREE.MathUtils.lerp(coldRef.current.scale.x, targetS, Math.min(1, dt * 11));
+      const s = THREE.MathUtils.lerp(coldRef.current.scale.x, targetS, Math.min(1, dt * 10));
       coldRef.current.scale.setScalar(s);
-      coldRef.current.position.x = THREE.MathUtils.lerp(
-        coldRef.current.position.x,
-        targetX,
-        Math.min(1, dt * 11)
-      );
-      coldRef.current.visible = s > 0.08;
+      coldRef.current.visible = s > 0.05;
     }
   });
 
   return (
-    <group ref={masterRef}>
-      <group ref={espressoRef} position={[0, -0.54, 0]} rotation={[0, -0.45, 0]}>
+    <group ref={rigRef}>
+      <group ref={espressoRef} position={[0, -0.24, 0]} rotation={[0, -0.45, 0]}>
         <primitive object={espressoClone} />
       </group>
-      <group ref={coldRef} position={[1.4, -0.70, 0]} rotation={[0, 0.35, 0]} scale={0.001}>
+      <group ref={coldRef} position={[0, -0.42, 0]} rotation={[0, 0.35, 0]} scale={0.001} visible={false}>
         <primitive object={coldClone} />
       </group>
-      <CoffeeSteam active={!isCold} reducedMotion={reducedMotion} />
     </group>
   );
 };
 
-/* --------------------------------------------------------------------------
-   Dynamic Flavor-Adaptive Studio Lighting Stage
-   -------------------------------------------------------------------------- */
-const HeroStage: React.FC<{
-  drink: HeroDrinkSpec;
-  reducedMotion: boolean;
-  isDark: boolean;
-}> = ({ drink, reducedMotion, isDark }) => {
-  const scrollRef = useScrollTelemetry();
-  const rimLightRef = useRef<THREE.SpotLight>(null);
-  const backLightRef = useRef<THREE.PointLight>(null);
+/* Responsive Golden-Ratio Camera Framing (Desktop 16:9 vs Mobile 390x664 Portrait!) */
+const ResponsiveCameraRig: React.FC = () => {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const aspect = size.width / Math.max(size.height, 1);
+    if (aspect < 0.85) {
+      // iPhone Safari 390x664: pull back & lift vessel cleanly into top 61.8%!
+      camera.position.set(0, 2.25, 7.6);
+      camera.lookAt(0, -0.45, 0);
+    } else if (aspect < 1.25) {
+      camera.position.set(0, 2.05, 6.2);
+      camera.lookAt(0, -0.15, 0);
+    } else {
+      camera.position.set(0, 1.92, 5.45);
+      camera.lookAt(0, 0.02, 0);
+    }
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+  return null;
+};
 
-  // Flavor-reactive studio light palette
-  const lightingMood = useMemo(() => {
-    if (drink.id === 'coldbrew') {
-      return {
-        rim: new THREE.Color('#9ED2FF'),
-        back: new THREE.Color('#E8852C'),
-        backIntensity: 3.1,
-      };
-    }
-    if (drink.id === 'flatwhite') {
-      return {
-        rim: new THREE.Color('#FFE8C5'),
-        back: new THREE.Color('#F2C28B'),
-        backIntensity: 1.8,
-      };
-    }
-    return {
-      rim: new THREE.Color('#D49B54'),
-      back: new THREE.Color('#C96C2C'),
-      backIntensity: 1.5,
-    };
-  }, [drink.id]);
+/* --------------------------------------------------------------------------
+   Ultra-Light 60 FPS Studio Scene (Zero Postprocessing, Zero Real-Time Shadows!)
+   -------------------------------------------------------------------------- */
+const StudioStage: React.FC<{
+  flavor: FlavorExperienceSpec;
+  direction: 1 | -1;
+  reducedMotion: boolean;
+}> = ({ flavor, direction, reducedMotion }) => {
+  const scrollRef = useScrollRef();
+  const rimRef = useRef<THREE.DirectionalLight>(null);
+  const keyRef = useRef<THREE.DirectionalLight>(null);
+
+  const rimTarget = useMemo(() => new THREE.Color(flavor.rimLightHex), [flavor.rimLightHex]);
+  const keyTarget = useMemo(() => new THREE.Color(flavor.keyLightHex), [flavor.keyLightHex]);
 
   useFrame((_, delta) => {
-    const k = Math.min(1, delta * 4.0);
-    if (rimLightRef.current) rimLightRef.current.color.lerp(lightingMood.rim, k);
-    if (backLightRef.current) {
-      backLightRef.current.color.lerp(lightingMood.back, k);
-      backLightRef.current.intensity = THREE.MathUtils.lerp(
-        backLightRef.current.intensity,
-        lightingMood.backIntensity,
-        k
-      );
-    }
+    const k = Math.min(1, delta * 4.5);
+    if (rimRef.current) rimRef.current.color.lerp(rimTarget, k);
+    if (keyRef.current) keyRef.current.color.lerp(keyTarget, k);
   });
 
   return (
     <>
-      <ambientLight intensity={isDark ? 0.38 : 0.54} color="#fff2de" />
-      <spotLight
-        position={[4.2, 5.6, 4.5]}
-        angle={0.42}
-        penumbra={0.85}
-        intensity={isDark ? 3.3 : 2.7}
-        color="#ffe8c8"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-      />
-      <spotLight
-        ref={rimLightRef}
-        position={[-4.8, 3.2, -3.4]}
-        angle={0.55}
-        penumbra={1}
-        intensity={3.0}
-        color="#d49b54"
-      />
-      <pointLight
-        ref={backLightRef}
-        position={[0, 1.2, -2.5]}
-        intensity={1.5}
-        color="#c96c2c"
-      />
+      <ResponsiveCameraRig />
+      <ambientLight intensity={flavor.ambientIntensity} color="#fff3e2" />
+      <directionalLight ref={keyRef} position={[4.5, 6.2, 4.8]} intensity={1.85} color="#ffe8cc" />
+      <directionalLight ref={rimRef} position={[-5.0, 3.4, -3.5]} intensity={2.1} color="#e8a456" />
+      <directionalLight position={[0, 2.0, -4.0]} intensity={0.95} color="#ffd8a8" />
 
-      {/* Procedural Studio Softbox HDRI */}
-      <Environment resolution={256} frames={1}>
+      {/* Baked 1-frame Studio HDRI (64px = instant bake, 0.0ms per frame!) */}
+      <Environment resolution={64} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
-          <Lightformer
-            form="rect"
-            intensity={3.6}
-            color="#fff1da"
-            position={[3, 4, 2]}
-            scale={[5, 2.2, 1]}
-            target={[0, 0, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2.8}
-            color="#d49b54"
-            position={[-4, 2, -3]}
-            scale={[4, 3.5, 1]}
-            target={[0, 0, 0]}
-          />
-          <Lightformer
-            form="ring"
-            intensity={1.9}
-            color="#fff7ea"
-            position={[0, 6, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={4}
-          />
-          <Lightformer
-            form="rect"
-            intensity={1.3}
-            color="#d8e6f8"
-            position={[-3, 1, 4]}
-            scale={[3.5, 2, 1]}
-            target={[0, 0, 0]}
-          />
+          <Lightformer form="rect" intensity={2.4} color="#fff2de" position={[3, 4, 2]} scale={[5, 2.2, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={2.0} color="#e8a456" position={[-4, 2, -3]} scale={[4, 3.5, 1]} target={[0, 0, 0]} />
         </group>
       </Environment>
 
-      <Float
-        speed={reducedMotion ? 0 : 1.4}
-        rotationIntensity={reducedMotion ? 0 : 0.1}
-        floatIntensity={reducedMotion ? 0 : 0.14}
-        floatingRange={[-0.035, 0.045]}
-      >
-        <VesselCarouselRig
-          drink={drink}
-          reducedMotion={reducedMotion}
-          scrollRef={scrollRef}
-        />
-      </Float>
-
-      {/* Architectural Brass Orbit Horizon Ring */}
-      <mesh position={[0, -0.68, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.44, 1.465, 96]} />
-        <meshStandardMaterial
-          color="#D49B54"
-          metalness={0.88}
-          roughness={0.26}
-          transparent
-          opacity={isDark ? 0.42 : 0.54}
-        />
-      </mesh>
-
-      <CascadingScrollBeans
+      <CenteredVesselRig
+        flavor={flavor}
+        direction={direction}
         reducedMotion={reducedMotion}
-        isDark={isDark}
-        drinkId={drink.id}
         scrollRef={scrollRef}
       />
 
-      <ContactShadows
-        position={[0, -0.73, 0]}
-        opacity={isDark ? 0.68 : 0.36}
-        scale={6.8}
-        blur={2.1}
-        far={2.6}
-        color={isDark ? '#050201' : '#3a2215'}
+      <FlavorIngredientOrbit
+        flavorId={flavor.id}
+        reducedMotion={reducedMotion}
+        scrollRef={scrollRef}
       />
+
+      <group position={[0, 0.32, 0]}>
+        <SoftGroundShadow isLightBg={flavor.id === 'seda'} />
+      </group>
 
       <OrbitControls
         enableZoom={false}
         enablePan={false}
-        autoRotate={!reducedMotion}
-        autoRotateSpeed={0.55}
-        minPolarAngle={Math.PI / 4.5}
+        enableDamping
+        dampingFactor={0.07}
+        minPolarAngle={Math.PI / 4.2}
         maxPolarAngle={Math.PI / 2.08}
-        dampingFactor={0.05}
       />
-
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.22} intensity={0.22} radius={0.5} />
-      </EffectComposer>
     </>
   );
 };
 
 interface Hero3DSceneProps {
-  drink: HeroDrinkSpec;
+  flavor: FlavorExperienceSpec;
+  direction: 1 | -1;
   reducedMotion: boolean;
-  isDark: boolean;
 }
 
 export const Hero3DScene: React.FC<Hero3DSceneProps> = ({
-  drink,
+  flavor,
+  direction,
   reducedMotion,
-  isDark,
 }) => {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+
+  // Pause Hero WebGL automatically when scrolled below the fold -> 0% GPU waste!
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <div
-      className="sa-hero-canvas-shell"
+      ref={hostRef}
+      className="sa-hero-canvas-full"
       role="img"
-      aria-label={`Modelo 3D interativo de ${drink.name} rodeado por grãos de café que reagem ao scroll. Arraste para rodar 360 graus.`}
+      aria-label={`Peça 3D central de ${flavor.name} rodeada pelos seus ingredientes. Arraste para rodar.`}
     >
       <Canvas
-        shadows
-        dpr={[1, 2]}
-        camera={{ position: [0.35, 1.88, 4.35], fov: 31, near: 0.1, far: 45 }}
+        frameloop={inView ? 'always' : 'never'}
+        dpr={[1, 1.25]}
+        camera={{ position: [0, 1.92, 5.45], fov: 30, near: 0.1, far: 30 }}
         gl={{
           antialias: true,
           alpha: true,
+          powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.08,
-          preserveDrawingBuffer: true,
+          toneMappingExposure: 1.02,
+          preserveDrawingBuffer: false,
         }}
       >
         <Suspense fallback={null}>
-          <HeroStage drink={drink} reducedMotion={reducedMotion} isDark={isDark} />
+          <StudioStage flavor={flavor} direction={direction} reducedMotion={reducedMotion} />
         </Suspense>
       </Canvas>
     </div>

@@ -6,10 +6,11 @@ interface BrandMarkProps {
 }
 
 /**
- * Bespoke Solar Amboim Emblem:
- * Geometric solar horizon arcs bisected by a crisp organic coffee-bean seam.
+ * Couture Solar Amboim Monogram ("SA"):
+ * Interlaced calligraphic S (double-meaning aroma wisp & Arabica seam) + architectural A apex,
+ * framed inside a slender botanical coffee-bean mandorla crest.
  */
-export const BrandMark: React.FC<BrandMarkProps> = ({ size = 34, className }) => (
+export const BrandMark: React.FC<BrandMarkProps> = ({ size = 38, className }) => (
   <svg
     width={size}
     height={size}
@@ -19,32 +20,28 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 34, className }) =>
     className={className}
     aria-hidden="true"
   >
-    <circle cx="48" cy="48" r="38" stroke="currentColor" strokeWidth="2.2" />
     <path
-      d="M20 52 A28 28 0 0 1 76 52"
+      d="M48 10 C68 17, 77 34, 77 48 C77 62, 68 79, 48 86 C28 79, 19 62, 19 48 C19 34, 28 17, 48 10 Z"
       stroke="var(--accent)"
-      strokeWidth="2"
-      strokeLinecap="round"
+      strokeWidth="1.65"
     />
     <path
-      d="M30 52 A18 18 0 0 1 66 52"
-      stroke="var(--accent)"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    />
-    <line
-      x1="14"
-      y1="52"
-      x2="82"
-      y2="52"
-      stroke="var(--accent)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    <path
-      d="M48 14 C39 31, 57 65, 48 82"
+      d="M58 29 C54 21, 37 21, 34 31 C31 41, 60 44, 60 57 C60 67, 43 73, 33 65"
       stroke="currentColor"
-      strokeWidth="2.6"
+      strokeWidth="2.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M35 68 L49 25 L63 68"
+      stroke="var(--accent)"
+      strokeWidth="2.0"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M40 54 Q49 48 58 54"
+      stroke="var(--accent)"
+      strokeWidth="1.7"
       strokeLinecap="round"
     />
   </svg>
@@ -58,8 +55,8 @@ interface CalligraphicPreloaderProps {
 
 /**
  * Minimalist Calligraphic Opening Curtain:
- * ONLY the Solar Amboim emblem draws stroke-by-stroke cleanly via WAAPI
- * using exact path.getTotalLength() before unveiling the live 3D scene.
+ * ONLY the 4 fluid strokes of the SA Monogram draw smoothly via WAAPI
+ * before unveiling the live full-bleed 3D Hero.
  */
 export const CalligraphicPreloader: React.FC<CalligraphicPreloaderProps> = ({
   visible,
@@ -72,7 +69,7 @@ export const CalligraphicPreloader: React.FC<CalligraphicPreloaderProps> = ({
   useEffect(() => {
     if (!visible) return;
     if (reducedMotion) {
-      const t = window.setTimeout(onComplete, 180);
+      const t = window.setTimeout(onComplete, 140);
       return () => window.clearTimeout(t);
     }
 
@@ -89,18 +86,12 @@ export const CalligraphicPreloader: React.FC<CalligraphicPreloaderProps> = ({
       el.style.strokeDashoffset = `${len}`;
       el.style.opacity = '1';
 
-      const anim = el.animate(
-        [
-          { strokeDashoffset: len },
-          { strokeDashoffset: 0 },
-        ],
-        {
-          duration: 540,
-          delay: 70 + idx * 115,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'forwards',
-        }
-      );
+      const anim = el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+        duration: 480,
+        delay: 40 + idx * 105,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards',
+      });
       animations.push(anim);
     });
 
@@ -108,16 +99,16 @@ export const CalligraphicPreloader: React.FC<CalligraphicPreloaderProps> = ({
       const exitAnim = curtain.animate(
         [
           { opacity: 1, transform: 'scale(1)' },
-          { opacity: 0, transform: 'scale(1.02)' },
+          { opacity: 0, transform: 'scale(1.03)' },
         ],
         {
-          duration: 340,
+          duration: 320,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'forwards',
         }
       );
       exitAnim.onfinish = () => onComplete();
-    }, 920);
+    }, 820);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -128,61 +119,44 @@ export const CalligraphicPreloader: React.FC<CalligraphicPreloaderProps> = ({
   if (!visible) return null;
 
   return (
-    <div
-      ref={curtainRef}
-      className="sa-preloader"
-      role="status"
-      aria-label="A abrir Solar Amboim"
-    >
+    <div ref={curtainRef} className="sa-preloader" role="status" aria-label="A abrir Solar Amboim">
       <svg
         ref={svgRef}
-        width="104"
-        height="104"
+        width="108"
+        height="108"
         viewBox="0 0 96 96"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <circle
+        <path
           data-stroke="1"
-          cx="48"
-          cy="48"
-          r="38"
-          stroke="#F5EFE6"
-          strokeWidth="2.1"
+          d="M48 10 C68 17, 77 34, 77 48 C77 62, 68 79, 48 86 C28 79, 19 62, 19 48 C19 34, 28 17, 48 10 Z"
+          stroke="#E8A456"
+          strokeWidth="1.65"
           style={{ opacity: 0 }}
         />
-        <line
+        <path
           data-stroke="2"
-          x1="14"
-          y1="52"
-          x2="82"
-          y2="52"
-          stroke="#D49B54"
-          strokeWidth="1.6"
+          d="M58 29 C54 21, 37 21, 34 31 C31 41, 60 44, 60 57 C60 67, 43 73, 33 65"
+          stroke="#FAF2E8"
+          strokeWidth="2.8"
           strokeLinecap="round"
           style={{ opacity: 0 }}
         />
         <path
           data-stroke="3"
-          d="M20 52 A28 28 0 0 1 76 52"
-          stroke="#D49B54"
-          strokeWidth="2"
+          d="M35 68 L49 25 L63 68"
+          stroke="#E8A456"
+          strokeWidth="2.0"
           strokeLinecap="round"
+          strokeLinejoin="round"
           style={{ opacity: 0 }}
         />
         <path
           data-stroke="4"
-          d="M30 52 A18 18 0 0 1 66 52"
-          stroke="#D49B54"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          style={{ opacity: 0 }}
-        />
-        <path
-          data-stroke="5"
-          d="M48 14 C39 31, 57 65, 48 82"
-          stroke="#F5EFE6"
-          strokeWidth="2.5"
+          d="M40 54 Q49 48 58 54"
+          stroke="#E8A456"
+          strokeWidth="1.7"
           strokeLinecap="round"
           style={{ opacity: 0 }}
         />

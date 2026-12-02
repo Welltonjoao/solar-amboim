@@ -1,21 +1,11 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import {
-  BREW_METHODS,
-  ROAST_LOTS,
-  formatAOA,
-  type RoastLotSpec,
-  type RoastProfileId,
-} from '../data/catalog';
+import { ROAST_LOTS, formatAOA, type RoastLotSpec, type RoastProfileId } from '../data/catalog';
 
 useGLTF.preload('/models/roaster-tin.glb');
 
-/**
- * Generates a crisp 1024x512 editorial wraparound label texture live on Canvas2D
- * mapped seamlessly onto Blender's UV-unwrapped Tin_Label mesh.
- */
 function createTinLabelTexture(lot: RoastLotSpec): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -23,11 +13,9 @@ function createTinLabelTexture(lot: RoastLotSpec): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Label paper background
     ctx.fillStyle = lot.labelBgHex;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Subtle horizontal editorial hairlines
     ctx.strokeStyle = lot.accentHex;
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -37,37 +25,18 @@ function createTinLabelTexture(lot: RoastLotSpec): THREE.CanvasTexture {
     ctx.lineTo(1024, 480);
     ctx.stroke();
 
-    // Subtle topographic arcs across back panel
-    ctx.strokeStyle =
-      lot.labelInkHex === '#F5EFE6'
-        ? 'rgba(212, 155, 84, 0.16)'
-        : 'rgba(140, 75, 31, 0.14)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.arc(180, 260, 90 + i * 44, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Front Panel centered at U=0.5 (x = 512)
     ctx.textAlign = 'center';
-
-    // Brand Header
     ctx.fillStyle = lot.accentHex;
     ctx.font = '600 18px "Sora", sans-serif';
     ctx.fillText('SOLAR AMBOIM  /  LUANDA', 512, 92);
 
-    // Lot code
     ctx.fillStyle = lot.labelInkHex;
     ctx.font = '500 16px "JetBrains Mono", monospace';
     ctx.fillText(lot.lotCode, 512, 130);
 
-    // Monumental Lot Serif Name
-    ctx.fillStyle = lot.labelInkHex;
     ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
     ctx.fillText(lot.name, 512, 214);
 
-    // Roast Badge Rule
     ctx.strokeStyle = lot.accentHex;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -75,91 +44,85 @@ function createTinLabelTexture(lot: RoastLotSpec): THREE.CanvasTexture {
     ctx.lineTo(632, 242);
     ctx.stroke();
 
-    // Roast Level + Altitude
     ctx.fillStyle = lot.accentHex;
     ctx.font = '500 20px "JetBrains Mono", monospace';
-    ctx.fillText(
-      `${lot.roastLevel.toUpperCase()}   ${lot.altitudeM} M   ${lot.cuppingScore} PTS`,
-      512,
-      284
-    );
+    ctx.fillText(`${lot.roastLevel.toUpperCase()}   ${lot.altitudeM} M   ${lot.cuppingScore} PTS`, 512, 286);
 
-    // Tasting Notes
     ctx.fillStyle = lot.labelInkHex;
     ctx.font = '400 21px "Sora", sans-serif';
     ctx.fillText(lot.tastingNotes.join('  /  '), 512, 344);
 
-    // Origin & Net Weight Footer
     ctx.fillStyle =
-      lot.labelInkHex === '#F5EFE6'
-        ? 'rgba(245, 239, 230, 0.72)'
-        : 'rgba(24, 16, 12, 0.72)';
+      lot.labelInkHex === '#FAF2E8' ? 'rgba(250, 242, 232, 0.72)' : 'rgba(30, 16, 9, 0.72)';
     ctx.font = '500 16px "JetBrains Mono", monospace';
     ctx.fillText(`${lot.process.toUpperCase()}   250 G GRÃO INTEIRO`, 512, 424);
-
-    // Back panel harvest seal (around x=130 & x=894)
-    ctx.textAlign = 'left';
-    ctx.font = '500 14px "JetBrains Mono", monospace';
-    ctx.fillText('ORIGEM ANGOLA', 56, 210);
-    ctx.fillText(`TORRA ${lot.roastTempC} C`, 56, 242);
-    ctx.fillText(`DURACAO ${lot.roastDurationMin}`, 56, 274);
-    ctx.fillText('TORRADO EM LUANDA', 56, 306);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.flipY = false;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }
+
+const TinShadowQuad: React.FC = () => {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+      g.addColorStop(0, 'rgba(20, 10, 4, 0.42)');
+      g.addColorStop(1, 'rgba(20, 10, 4, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.needsUpdate = true;
+    return t;
+  }, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+
+  return (
+    <mesh position={[0, -0.86, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[2.2, 2.2]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} />
+    </mesh>
+  );
+};
 
 const RoasterTinModel: React.FC<{ lot: RoastLotSpec; reducedMotion: boolean }> = ({
   lot,
   reducedMotion,
 }) => {
   const { scene } = useGLTF('/models/roaster-tin.glb');
-  const { nodes: beanNodes } = useGLTF('/models/coffee-bean.glb') as unknown as {
-    nodes: Record<string, THREE.Mesh>;
-  };
-
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const groupRef = useRef<THREE.Group>(null);
   const spinBoost = useRef(0);
-
   const labelTex = useMemo(() => createTinLabelTexture(lot), [lot]);
 
-  useEffect(() => {
-    return () => {
-      labelTex.dispose();
-    };
-  }, [labelTex]);
+  useEffect(() => () => labelTex.dispose(), [labelTex]);
 
   useEffect(() => {
-    spinBoost.current = reducedMotion ? 0 : 1.85;
-
+    spinBoost.current = reducedMotion ? 0 : Math.PI * 2;
     cloned.traverse((child) => {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
       const name = mesh.name.toLowerCase();
-
       if (name.includes('body')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
+        mesh.material = new THREE.MeshStandardMaterial({
           color: new THREE.Color(lot.tinBodyHex),
-          metalness: 0.24,
+          metalness: 0.25,
           roughness: 0.42,
-          clearcoat: 0.16,
-          clearcoatRoughness: 0.30,
         });
-      } else if (name.includes('lid') || name.includes('trim') || name.includes('valve')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#DDA656'),
-          metalness: 0.96,
-          roughness: 0.19,
-          clearcoat: 0.22,
-          envMapIntensity: 1.5,
+      } else if (name.includes('lid') || name.includes('trim')) {
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#E3AD5E'),
+          metalness: 0.94,
+          roughness: 0.20,
+          envMapIntensity: 1.45,
         });
       } else if (name.includes('label')) {
         mesh.material = new THREE.MeshStandardMaterial({
@@ -171,68 +134,26 @@ const RoasterTinModel: React.FC<{ lot: RoastLotSpec; reducedMotion: boolean }> =
     });
   }, [cloned, lot, labelTex, reducedMotion]);
 
-  const beanGeo = useMemo(() => {
-    const found = Object.values(beanNodes).find((n) => n && (n as THREE.Mesh).isMesh) as
-      | THREE.Mesh
-      | undefined;
-    return found ? found.geometry : new THREE.SphereGeometry(0.1, 12, 12);
-  }, [beanNodes]);
-
-  const beanRing = useMemo(
-    () =>
-      Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2;
-        return {
-          pos: [Math.cos(a) * 1.18, 0.28 + (i % 3) * 0.44, Math.sin(a) * 1.18] as [
-            number,
-            number,
-            number,
-          ],
-          rot: [i * 0.8, i * 1.1, i * 0.5] as [number, number, number],
-        };
-      }),
-    []
-  );
-
   useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    if (!reducedMotion) {
-      if (spinBoost.current > 0.01) {
-        groupRef.current.rotation.y += delta * (0.25 + spinBoost.current * 2.4);
-        spinBoost.current = THREE.MathUtils.lerp(spinBoost.current, 0, Math.min(1, delta * 3.4));
-      } else {
-        // Gentle gallery sway around front-facing label (+Z) so typography is always legible!
-        const targetY = Math.sin(performance.now() * 0.00055) * 0.34;
-        groupRef.current.rotation.y = THREE.MathUtils.lerp(
-          groupRef.current.rotation.y,
-          targetY,
-          Math.min(1, delta * 2.2)
-        );
-      }
+    if (!groupRef.current || reducedMotion) return;
+    const dt = Math.min(delta, 0.05);
+    if (spinBoost.current > 0.02) {
+      const step = spinBoost.current * Math.min(1, dt * 6.0);
+      groupRef.current.rotation.y += step;
+      spinBoost.current -= step;
+    } else {
+      const sway = Math.sin(performance.now() * 0.00055) * 0.28;
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        sway,
+        Math.min(1, dt * 2.5)
+      );
     }
   });
 
   return (
     <group ref={groupRef} position={[0, -0.84, 0]}>
       <primitive object={cloned} />
-      {beanRing.map((b, idx) => (
-        <mesh
-          key={idx}
-          geometry={beanGeo}
-          position={b.pos}
-          rotation={b.rot}
-          scale={0.145}
-          castShadow
-        >
-          <meshPhysicalMaterial
-            color={lot.beanHex}
-            roughness={lot.beanRoughness}
-            metalness={0.02}
-            clearcoat={lot.id === 'uige' ? 0.65 : lot.id === 'amboim' ? 0.38 : 0.16}
-            clearcoatRoughness={0.24}
-          />
-        </mesh>
-      ))}
     </group>
   );
 };
@@ -247,148 +168,96 @@ export const RoastConfigurator3D: React.FC<RoastConfigurator3DProps> = ({
   onAddLotToTray,
 }) => {
   const [activeLotId, setActiveLotId] = useState<RoastProfileId>('amboim');
-  const [activeMethodId, setActiveMethodId] = useState<string>('v60');
-  const [doseG, setDoseG] = useState<number>(16);
   const [justAdded, setJustAdded] = useState(false);
+  const [inView, setInView] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  // Only render this WebGL canvas when scrolled into view (never runs alongside Hero!)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.08 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const activeLot = useMemo(
     () => ROAST_LOTS.find((l) => l.id === activeLotId) ?? ROAST_LOTS[1],
     [activeLotId]
   );
 
-  const activeMethod = useMemo(
-    () => BREW_METHODS.find((m) => m.id === activeMethodId) ?? BREW_METHODS[1],
-    [activeMethodId]
-  );
-
-  const handleMethodChange = (id: string) => {
-    setActiveMethodId(id);
-    const next = BREW_METHODS.find((m) => m.id === id);
-    if (next) setDoseG(next.defaultDoseG);
-  };
-
-  const waterMl = Math.round(doseG * activeMethod.ratio);
-
   const handleAdd = () => {
     onAddLotToTray(activeLot);
     setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1600);
+    window.setTimeout(() => setJustAdded(false), 1500);
   };
 
   return (
     <section id="torra" className="sa-band sa-band--paper">
       <div className="sa-wrap">
-        <div className="sa-section-head">
+        <div className="sa-section-head sa-phi-split">
           <div>
-            <p className="sa-eyebrow">Laboratório de Torra 3D</p>
-            <h2 className="sa-h2">
-              Escolha o perfil de torra e gire a lata de 250 g
-            </h2>
+            <p className="sa-eyebrow">Torrefação em Grão</p>
+            <h2 className="sa-h2">Três altitudes angolanas em lata hermética de 250 g</h2>
           </div>
           <p className="sa-lead">
-            Cada microlote é torrado em pequenos ciclos no nosso tambor de ferro fundido.
-            Alterne entre as três colheitas para inspecionar o rótulo, a cor dos grãos em 3D
-            e calibrar a sua extração em casa.
+            Torramos em pequenos lotes no tambor de ferro fundido. Selecione uma colheita para
+            girar a lata em 3D e levar o grão para casa.
           </p>
         </div>
 
-        <div className="sa-roast-grid">
-          {/* Interactive 3D Blender Roaster Tin Stage */}
-          <div className="sa-tin-stage">
+        {/* Golden Ratio 61.8% / 38.2% Split */}
+        <div className="sa-phi-split sa-roast-grid">
+          <div ref={stageRef} className="sa-tin-stage">
             <div className="sa-tin-stage-meta">
               <span className="sa-mono">{activeLot.lotCode}</span>
-              <span className="sa-mono">Arraste para rodar 360°</span>
+              <span className="sa-mono">{activeLot.roastTempC} °C / {activeLot.altitudeM} m</span>
             </div>
             <div
               className="sa-tin-canvas"
               role="img"
-              aria-label={`Lata 3D de 250 gramas do lote ${activeLot.name}, ${activeLot.roastLevel}`}
+              aria-label={`Lata 3D de 250g do lote ${activeLot.name}`}
             >
               <Canvas
-                shadows
-                dpr={[1, 2]}
-                camera={{ position: [0, 0.55, 3.65], fov: 33, near: 0.1, far: 30 }}
+                frameloop={inView ? 'always' : 'never'}
+                dpr={[1, 1.25]}
+                camera={{ position: [0, 0.48, 3.6], fov: 32, near: 0.1, far: 25 }}
                 gl={{
                   antialias: true,
                   alpha: true,
+                  powerPreference: 'high-performance',
                   toneMapping: THREE.ACESFilmicToneMapping,
-                  toneMappingExposure: 1.06,
-                  preserveDrawingBuffer: true,
+                  preserveDrawingBuffer: false,
                 }}
               >
                 <Suspense fallback={null}>
-                  <ambientLight intensity={0.55} color="#fff6ea" />
-                  <spotLight
-                    position={[3.5, 5, 4]}
-                    angle={0.45}
-                    penumbra={0.85}
-                    intensity={2.8}
-                    color="#fff0d6"
-                    castShadow
-                  />
-                  <spotLight
-                    position={[-3.5, 2.5, -2.5]}
-                    angle={0.6}
-                    penumbra={1}
-                    intensity={2.2}
-                    color="#d49b54"
-                  />
-                  <Environment resolution={256} frames={1}>
-                    <Lightformer
-                      form="rect"
-                      intensity={3.2}
-                      color="#fff2dc"
-                      position={[3, 4, 3]}
-                      scale={[5, 2.5, 1]}
-                      target={[0, 0, 0]}
-                    />
-                    <Lightformer
-                      form="rect"
-                      intensity={2.0}
-                      color="#d49b54"
-                      position={[-4, 1.5, -2]}
-                      scale={[4, 3, 1]}
-                      target={[0, 0, 0]}
-                    />
+                  <ambientLight intensity={0.62} color="#fff5e8" />
+                  <directionalLight position={[4, 5, 4]} intensity={2.2} color="#fff0d8" />
+                  <directionalLight position={[-4, 2, -3]} intensity={1.8} color="#e8a456" />
+                  <Environment resolution={128} frames={1}>
+                    <Lightformer form="rect" intensity={3} color="#fff2dc" position={[3, 4, 3]} scale={[5, 2.5, 1]} target={[0, 0, 0]} />
+                    <Lightformer form="rect" intensity={2} color="#e8a456" position={[-4, 1.5, -2]} scale={[4, 3, 1]} target={[0, 0, 0]} />
                   </Environment>
                   <RoasterTinModel lot={activeLot} reducedMotion={reducedMotion} />
-                  <ContactShadows
-                    position={[0, -0.85, 0]}
-                    opacity={0.38}
-                    scale={5}
-                    blur={2.2}
-                    far={2.5}
-                    color="#2a160c"
-                  />
+                  <TinShadowQuad />
                   <OrbitControls
                     enableZoom={false}
                     enablePan={false}
+                    enableDamping
+                    dampingFactor={0.07}
                     minPolarAngle={Math.PI / 3.4}
                     maxPolarAngle={Math.PI / 2.05}
-                    dampingFactor={0.05}
                   />
                 </Suspense>
               </Canvas>
             </div>
-            <div className="sa-tin-stage-foot">
-              <div>
-                <span className="sa-stat-label">Temperatura final</span>
-                <strong className="sa-mono">{activeLot.roastTempC} °C</strong>
-              </div>
-              <div>
-                <span className="sa-stat-label">Curva de tambor</span>
-                <strong className="sa-mono">{activeLot.roastDurationMin}</strong>
-              </div>
-              <div>
-                <span className="sa-stat-label">Pontuação SCA</span>
-                <strong className="sa-mono">{activeLot.cuppingScore} pts</strong>
-              </div>
-            </div>
           </div>
 
-          {/* Controls: Lot Selector + Sensory Telemetry + Brew Calculator */}
           <div className="sa-roast-panel">
-            <div className="sa-lot-tabs" role="tablist" aria-label="Perfis de torra">
+            <div className="sa-lot-list" role="tablist" aria-label="Colheitas disponíveis">
               {ROAST_LOTS.map((lot) => {
                 const selected = lot.id === activeLot.id;
                 return (
@@ -397,121 +266,38 @@ export const RoastConfigurator3D: React.FC<RoastConfigurator3DProps> = ({
                     type="button"
                     role="tab"
                     aria-selected={selected}
-                    className={`sa-lot-tab ${selected ? 'is-active' : ''}`}
+                    className={`sa-lot-row ${selected ? 'is-active' : ''}`}
                     onClick={() => setActiveLotId(lot.id)}
                   >
-                    <span className="sa-lot-tab-kicker">{lot.roastLevel}</span>
-                    <span className="sa-lot-tab-name">{lot.name}</span>
-                    <span className="sa-mono sa-lot-tab-alt">{lot.altitudeM} m</span>
+                    <div>
+                      <span className="sa-mono sa-lot-kicker">
+                        {lot.roastLevel} / {lot.altitudeM} m
+                      </span>
+                      <strong className="sa-lot-name">{lot.name}</strong>
+                    </div>
+                    <span className="sa-mono">{formatAOA(lot.price250gAOA)}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="sa-lot-detail">
-              <div className="sa-lot-detail-head">
-                <div>
-                  <h3 className="sa-h3">{activeLot.name}</h3>
-                  <p className="sa-lot-sub">
-                    {activeLot.region} / Processo {activeLot.process}
-                  </p>
-                </div>
-                <span className="sa-mono sa-price-lg">{formatAOA(activeLot.price250gAOA)}</span>
-              </div>
+            <div className="sa-lot-story">
               <p className="sa-body-text">{activeLot.description}</p>
-
               <div className="sa-notes-row">
-                {activeLot.tastingNotes.map((note) => (
-                  <span key={note} className="sa-note-chip">
-                    {note}
+                {activeLot.tastingNotes.map((n) => (
+                  <span key={n} className="sa-note-chip">
+                    {n}
                   </span>
                 ))}
               </div>
-
-              {/* Sensory Bars */}
-              <div className="sa-telemetry-grid">
-                {[
-                  { label: 'Acidez', val: activeLot.acidity },
-                  { label: 'Doçura', val: activeLot.sweetness },
-                  { label: 'Corpo', val: activeLot.body },
-                  { label: 'Aroma', val: activeLot.aroma },
-                ].map((metric) => (
-                  <div key={metric.label} className="sa-bar-row">
-                    <div className="sa-bar-labels">
-                      <span>{metric.label}</span>
-                      <span className="sa-mono">{metric.val}%</span>
-                    </div>
-                    <div className="sa-bar-track" aria-hidden="true">
-                      <div className="sa-bar-fill" style={{ width: `${metric.val}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Interactive Extraction Ratio Calculator */}
-            <div className="sa-brew-calc">
-              <div className="sa-brew-calc-head">
-                <span className="sa-eyebrow-sm">Calculadora de Extração</span>
-                <span className="sa-mono">Proporção 1:{activeMethod.ratio}</span>
-              </div>
-
-              <div className="sa-method-pills">
-                {BREW_METHODS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`sa-method-pill ${activeMethod.id === m.id ? 'is-active' : ''}`}
-                    onClick={() => handleMethodChange(m.id)}
-                  >
-                    {m.name}
-                  </button>
-                ))}
-              </div>
-
-              <label className="sa-dose-control">
-                <div className="sa-dose-labels">
-                  <span>Dose de café moído</span>
-                  <strong className="sa-mono">{doseG} g</strong>
-                </div>
-                <input
-                  type="range"
-                  min={activeMethod.minG}
-                  max={activeMethod.maxG}
-                  step={1}
-                  value={doseG}
-                  onChange={(e) => setDoseG(Number(e.target.value))}
-                  aria-label="Dose de café em gramas"
-                />
-              </label>
-
-              <div className="sa-recipe-readout">
-                <div>
-                  <span className="sa-stat-label">Água</span>
-                  <strong className="sa-mono">{waterMl} ml</strong>
-                </div>
-                <div>
-                  <span className="sa-stat-label">Temperatura</span>
-                  <strong className="sa-mono">{activeMethod.waterTempC} °C</strong>
-                </div>
-                <div>
-                  <span className="sa-stat-label">Tempo</span>
-                  <strong className="sa-mono">{activeMethod.timeLabel}</strong>
-                </div>
-                <div>
-                  <span className="sa-stat-label">Moagem</span>
-                  <strong>{activeMethod.grindLabel}</strong>
-                </div>
-              </div>
-
               <button
                 type="button"
                 className="sa-btn sa-btn--paper-primary sa-btn--full"
                 onClick={handleAdd}
               >
                 {justAdded
-                  ? `Lata ${activeLot.name} adicionada à bandeja`
-                  : `Adicionar Lata 250g à Bandeja (${formatAOA(activeLot.price250gAOA)})`}
+                  ? `Lata ${activeLot.name} na bandeja`
+                  : `Adicionar Lata 250g (${formatAOA(activeLot.price250gAOA)})`}
               </button>
             </div>
           </div>
