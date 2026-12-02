@@ -1,4 +1,4 @@
-export type FlavorId = 'cacau' | 'seda' | 'tangerina';
+export type FlavorId = 'cacau' | 'seda' | 'tangerina' | 'rubi' | 'ananas' | 'azul';
 
 export interface FlavorExperienceSpec {
   id: FlavorId;
@@ -10,13 +10,13 @@ export interface FlavorExperienceSpec {
   extraction: string;
   priceAOA: number;
   themeColorHex: string;
-  modelType: 'espresso' | 'coldbrew';
+  modelType: 'espresso' | 'coldbrew' | 'goblet-ruby' | 'pineapple' | 'blue-layered';
   ceramicHex: string;
   cremaTexture: string;
-  // Studio 3D lighting tint matching the flavor atmosphere
   rimLightHex: string;
   keyLightHex: string;
   ambientIntensity: number;
+  isLightBg?: boolean;
 }
 
 export const FLAVOR_EXPERIENCES: FlavorExperienceSpec[] = [
@@ -53,6 +53,7 @@ export const FLAVOR_EXPERIENCES: FlavorExperienceSpec[] = [
     rimLightHex: '#D88E4A',
     keyLightHex: '#FFF6E8',
     ambientIntensity: 0.72,
+    isLightBg: true,
   },
   {
     id: 'tangerina',
@@ -70,6 +71,58 @@ export const FLAVOR_EXPERIENCES: FlavorExperienceSpec[] = [
     rimLightHex: '#EF7E32',
     keyLightHex: '#F3FAFF',
     ambientIntensity: 0.56,
+  },
+  {
+    id: 'rubi',
+    monumentWord: 'HIBISCO',
+    name: 'Rubi Hibisco & Lima',
+    subtitle: 'Infusão gelada de flor de hibisco e frutos vermelhos servida em taça alta com lima fresca.',
+    origin: 'Botânica Tropical, Luanda',
+    ingredientsLabel: 'Hibisco Rubi / Frutos Vermelhos / Lima Fresca',
+    extraction: 'Prensagem a Frio / 3 °C',
+    priceAOA: 3800,
+    themeColorHex: '#270712',
+    modelType: 'goblet-ruby',
+    ceramicHex: '#270712',
+    cremaTexture: '/textures/crema-espresso.png',
+    rimLightHex: '#FF5B7F',
+    keyLightHex: '#FFF0F3',
+    ambientIntensity: 0.62,
+  },
+  {
+    id: 'ananas',
+    monumentWord: 'ANANÁS',
+    name: 'Sol de Ananás',
+    subtitle: 'Néctar natural prensado na hora com espuma aveludada e gomo de ananás maduro na borda.',
+    origin: 'Pomar Nacional, Colheita Fresca',
+    ingredientsLabel: 'Ananás Maduro / Espuma Natural / Gelo',
+    extraction: 'Prensado na Hora / 100% Fruta',
+    priceAOA: 3500,
+    themeColorHex: '#F3E2BA',
+    modelType: 'pineapple',
+    ceramicHex: '#F3E2BA',
+    cremaTexture: '/textures/crema-espresso.png',
+    rimLightHex: '#F5B82E',
+    keyLightHex: '#FFFDF5',
+    ambientIntensity: 0.78,
+    isLightBg: true,
+  },
+  {
+    id: 'azul',
+    monumentWord: 'OCEANO',
+    name: 'Brisa Azul & Ouro',
+    subtitle: 'Dupla camada efervescente de curaçau botânico azul e infusão dourada de chá gelado sobre carvalho.',
+    origin: 'Assinatura de Bar, Luanda',
+    ingredientsLabel: 'Soda Azul Botânica / Infusão Dourada / Gelo',
+    extraction: 'Dupla Camada / 3 °C / Efervescente',
+    priceAOA: 4600,
+    themeColorHex: '#061A2B',
+    modelType: 'blue-layered',
+    ceramicHex: '#061A2B',
+    cremaTexture: '/textures/crema-espresso.png',
+    rimLightHex: '#38C6FF',
+    keyLightHex: '#F0FAFF',
+    ambientIntensity: 0.62,
   },
 ];
 
@@ -212,13 +265,31 @@ export const MENU_ITEMS: MenuItemSpec[] = [
     priceAOA: 4200,
   },
   {
-    id: 'espresso-tonica',
-    name: 'Espresso Tónica Botânica',
+    id: 'rubi-hibisco',
+    name: 'Rubi Hibisco & Lima',
     category: 'gelados',
-    description: 'Shot de Gabela sobre tónica artesanal e zeste cítrico.',
-    detail: '260 ml / Gelado',
+    description: 'Infusão botânica gelada de hibisco e frutos vermelhos servida com rodela de lima.',
+    detail: '300 ml / Gelado',
+    prepMinutes: 2,
+    priceAOA: 3800,
+  },
+  {
+    id: 'sol-ananas',
+    name: 'Sol de Ananás Natural',
+    category: 'gelados',
+    description: 'Sumo 100% natural prensado na hora com espuma aveludada e gomo fresco.',
+    detail: '300 ml / 100% Fruta',
     prepMinutes: 3,
-    priceAOA: 4800,
+    priceAOA: 3500,
+  },
+  {
+    id: 'brisa-azul',
+    name: 'Brisa Azul & Ouro',
+    category: 'gelados',
+    description: 'Dupla camada refrescante de soda botânica azul e chá dourado gelado.',
+    detail: '320 ml / Dupla Camada',
+    prepMinutes: 3,
+    priceAOA: 4600,
   },
   {
     id: 'croissant-manteiga',

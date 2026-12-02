@@ -16,6 +16,7 @@ export const App: React.FC = () => {
     () => window.localStorage.getItem('sa-reduced-motion') === 'true'
   );
   const [preloaderVisible, setPreloaderVisible] = useState<boolean>(true);
+  const [sceneReady, setSceneReady] = useState<boolean>(false);
   const [tray, setTray] = useState<TrayEntry[]>([
     {
       id: 'cacau-amboim',
@@ -127,6 +128,7 @@ export const App: React.FC = () => {
 
       <CalligraphicPreloader
         visible={preloaderVisible}
+        sceneReady={sceneReady}
         reducedMotion={reducedMotion}
         onComplete={() => setPreloaderVisible(false)}
       />
@@ -148,11 +150,12 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          {/* Unified Full-Bleed 3D Stage (Centered Cup + Orbiting Blender Ingredients) */}
+          {/* Unified Full-Bleed 3D Stage (6 Blender Drinks + Synergistic Spiral Orbits) */}
           <Hero3DScene
             flavor={activeFlavor}
             direction={direction}
             reducedMotion={reducedMotion}
+            onSceneReady={() => setSceneReady(true)}
           />
 
           {/* Pure Minimalist ← and → Surprise Navigation Controls */}

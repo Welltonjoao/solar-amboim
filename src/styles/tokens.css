@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Solar Amboim v2.0 — Golden-Ratio (φ = 1.618) & Flavor-Reactive Tokens
-   Generated with organic-design-tools/golden-scale.mjs + WCAG AA/AAA Verified
+   Solar Amboim v4.0 — Golden-Ratio (φ = 1.618) & 6-Flavor Reactive Tokens
    ========================================================================== */
 
 :root {
@@ -27,26 +26,23 @@
   --phi-major: 1.618fr;
   --phi-minor: 1fr;
 
-  /* Fonts */
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Sora', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Layout */
   --gutter: clamp(1.3125rem, 4vw, 3.4375rem);
   --max-w: 1380px;
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-pill: 999px;
 
-  /* Motion */
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 180ms;
   --dur-med: 420ms;
   --dur-flavor: 700ms;
 
-  /* Default Flavor 1: CACAU AMBOIM (Deep Roasted Mahogany & Burnished Amber) */
+  /* Flavor 1: CACAU AMBOIM (Deep Roasted Mahogany & Burnished Amber) */
   --bg: #1e0f0a;
   --bg-glow: #421d12;
   --surface: #28150f;
@@ -59,7 +55,6 @@
   --hairline-strong: rgba(232, 164, 86, 0.42);
   --monument-color: rgba(250, 242, 232, 0.11);
 
-  /* Contrast Paper Band */
   --paper-bg: #f6efe4;
   --paper-surface: #eadfce;
   --paper-ink: #1e1009;
@@ -82,7 +77,6 @@
   --hairline-strong: rgba(142, 63, 26, 0.42);
   --monument-color: rgba(30, 16, 9, 0.085);
 
-  /* Contrast Dark Band */
   --paper-bg: #20120c;
   --paper-surface: #2c1a12;
   --paper-ink: #faf2e8;
@@ -91,7 +85,7 @@
   --paper-hairline: rgba(250, 242, 232, 0.14);
 }
 
-/* Flavor 3: ÂMBAR TANGERINA (Highland Forest Emerald & Fresh Tangerine Peel) */
+/* Flavor 3: ÂMBAR TANGERINA (Highland Forest Emerald & Fresh Tangerine) */
 [data-flavor='tangerina'] {
   --bg: #0e241c;
   --bg-glow: #1b4233;
@@ -105,11 +99,76 @@
   --hairline-strong: rgba(239, 126, 50, 0.48);
   --monument-color: rgba(244, 242, 234, 0.10);
 
-  /* Contrast Warm Ivory Band */
   --paper-bg: #f4efe6;
   --paper-surface: #e7dfd1;
   --paper-ink: #12211b;
   --paper-muted: #455950;
   --paper-accent: #b95314;
   --paper-hairline: rgba(18, 33, 27, 0.14);
+}
+
+/* Flavor 4: RUBI HIBISCO & LIMA (Deep Velvet Burgundy & Luminous Ruby) */
+[data-flavor='rubi'] {
+  --bg: #270712;
+  --bg-glow: #581028;
+  --surface: #340b19;
+  --surface-raised: #441022;
+  --ink: #fff2f5;
+  --ink-muted: #e3b9c4;
+  --accent: #ff5b7f;
+  --accent-ink: #270712;
+  --hairline: rgba(255, 242, 245, 0.16);
+  --hairline-strong: rgba(255, 91, 127, 0.48);
+  --monument-color: rgba(255, 242, 245, 0.11);
+
+  --paper-bg: #fbf2f4;
+  --paper-surface: #f1dfe3;
+  --paper-ink: #2a0a14;
+  --paper-muted: #683b47;
+  --paper-accent: #a6133a;
+  --paper-hairline: rgba(42, 10, 20, 0.14);
+}
+
+/* Flavor 5: SOL DE ANANÁS (Warm Sunlit Gold & Tropical Amber) */
+[data-flavor='ananas'] {
+  --bg: #f3e2ba;
+  --bg-glow: #fff7e2;
+  --surface: #e9d4a3;
+  --surface-raised: #dec389;
+  --ink: #231707;
+  --ink-muted: #604823;
+  --accent: #a85e00;
+  --accent-ink: #fff8ea;
+  --hairline: rgba(35, 23, 7, 0.15);
+  --hairline-strong: rgba(168, 94, 0, 0.45);
+  --monument-color: rgba(35, 23, 7, 0.085);
+
+  --paper-bg: #1f1608;
+  --paper-surface: #2d200c;
+  --paper-ink: #faf3e4;
+  --paper-muted: #d6c3a1;
+  --paper-accent: #f4b731;
+  --paper-hairline: rgba(250, 243, 228, 0.14);
+}
+
+/* Flavor 6: BRISA AZUL & OURO (Deep Atlantic Ocean & Electric Turquoise) */
+[data-flavor='azul'] {
+  --bg: #061a2b;
+  --bg-glow: #0d3a58;
+  --surface: #0b253b;
+  --surface-raised: #11334f;
+  --ink: #eef8ff;
+  --ink-muted: #b0cde0;
+  --accent: #38c6ff;
+  --accent-ink: #061a2b;
+  --hairline: rgba(238, 248, 255, 0.16);
+  --hairline-strong: rgba(56, 198, 255, 0.48);
+  --monument-color: rgba(238, 248, 255, 0.10);
+
+  --paper-bg: #f2f7fa;
+  --paper-surface: #e1ebf2;
+  --paper-ink: #091d2e;
+  --paper-muted: #405b70;
+  --paper-accent: #006699;
+  --paper-hairline: rgba(9, 29, 46, 0.14);
 }
